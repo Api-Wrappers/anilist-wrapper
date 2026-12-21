@@ -65,6 +65,13 @@ export const CharacterSort = {
   SearchMatch: "SEARCH_MATCH",
 } as const;
 
+export const CharacterStaffSubmissionCategory = {
+  ImagesOnly: "IMAGES_ONLY",
+  NoteOnly: "NOTE_ONLY",
+  SingleChange: "SINGLE_CHANGE",
+  TrustedSubmitter: "TRUSTED_SUBMITTER",
+} as const;
+
 export const ExternalLinkMediaType = {
   Anime: "ANIME",
   Manga: "MANGA",
@@ -234,6 +241,19 @@ export const MediaStatus = {
   Releasing: "RELEASING",
 } as const;
 
+export const MediaSubmissionCategory = {
+  CharactersOnly: "CHARACTERS_ONLY",
+  Dub: "DUB",
+  ImagesOnly: "IMAGES_ONLY",
+  New: "NEW",
+  NextSeason: "NEXT_SEASON",
+  NoteOnly: "NOTE_ONLY",
+  Releasing: "RELEASING",
+  SingleChange: "SINGLE_CHANGE",
+  StaffOnly: "STAFF_ONLY",
+  TrustedSubmitter: "TRUSTED_SUBMITTER",
+} as const;
+
 export const MediaTrendSort = {
   Date: "DATE",
   DateDesc: "DATE_DESC",
@@ -263,6 +283,7 @@ export const ModActionType = {
   Edit: "EDIT",
   Expire: "EXPIRE",
   Note: "NOTE",
+  Pin: "PIN",
   Report: "REPORT",
   Reset: "RESET",
 } as const;
@@ -295,6 +316,8 @@ export const NotificationType = {
   Airing: "AIRING",
   CharacterSubmissionUpdate: "CHARACTER_SUBMISSION_UPDATE",
   Following: "FOLLOWING",
+  FollowRequest: "FOLLOW_REQUEST",
+  FollowRequestAccepted: "FOLLOW_REQUEST_ACCEPTED",
   MediaDataChange: "MEDIA_DATA_CHANGE",
   MediaDeletion: "MEDIA_DELETION",
   MediaMerge: "MEDIA_MERGE",
@@ -411,6 +434,8 @@ export const SubmissionStatus = {
 } as const;
 
 export const ThreadCommentSort = {
+  CreatedAt: "CREATED_AT",
+  CreatedAtDesc: "CREATED_AT_DESC",
   Id: "ID",
   IdDesc: "ID_DESC",
 } as const;
@@ -432,6 +457,13 @@ export const ThreadSort = {
   UpdatedAtDesc: "UPDATED_AT_DESC",
   ViewCount: "VIEW_COUNT",
   ViewCountDesc: "VIEW_COUNT_DESC",
+} as const;
+
+export const UserPrivacy = {
+  FollowerRequests: "FOLLOWER_REQUESTS",
+  Private: "PRIVATE",
+  Public: "PUBLIC",
+  SemiPublic: "SEMI_PUBLIC",
 } as const;
 
 export const UserSort = {
@@ -730,6 +762,10 @@ export type NotificationType =
   | 'CHARACTER_SUBMISSION_UPDATE'
   /** A user has followed you */
   | 'FOLLOWING'
+  /** A user has asked to follow you */
+  | 'FOLLOW_REQUEST'
+  /** A user has accepted your request to follow them */
+  | 'FOLLOW_REQUEST_ACCEPTED'
   /** An anime or manga has had a data change that affects how a user may track it in their lists */
   | 'MEDIA_DATA_CHANGE'
   /** An anime or manga on the user's list has been deleted from the site */
@@ -1418,6 +1454,7 @@ export type GetNotificationsQuery = { Page: { pageInfo: { hasNextPage: boolean |
       | { id: number, type: NotificationType | null, createdAt: number | null }
       | { id: number, type: NotificationType | null, createdAt: number | null }
       | { id: number, type: NotificationType | null, createdAt: number | null }
+      | Record<PropertyKey, never>
      | null> | null } | null };
 
 export type GetSiteStatisticsQueryVariables = Exact<{ [key: string]: never; }>;
