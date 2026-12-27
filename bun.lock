@@ -5,7 +5,7 @@
     "": {
       "name": "@api-wrappers/anilist-wrapper",
       "dependencies": {
-        "@api-wrappers/api-core": "^2.0.0-next.0",
+        "@api-wrappers/api-core": "^2.0.0",
       },
       "devDependencies": {
         "@arethetypeswrong/cli": "^0.18.6",
@@ -26,7 +26,7 @@
   "packages": {
     "@andrewbranch/untar.js": ["@andrewbranch/untar.js@1.0.4", "", {}, "sha512-pVXSwPsLuw8IGLo2Di0EaOfsk+ntVvpkk942J/sHYIkwvtKUakEcPh7HBgZ6tuimgzKSEHgCvO4XgQ05DEbwDw=="],
 
-    "@api-wrappers/api-core": ["@api-wrappers/api-core@2.0.0-next.0", "", {}, "sha512-43rR1av8iqljgNzbTd6o5M7PUK9X+ba0g5040Dc8Ogh2z2bWrKsCguK32ObySlyHv5HqaUH/XE08dkPaeqmebQ=="],
+    "@api-wrappers/api-core": ["@api-wrappers/api-core@2.0.0", "", {}, "sha512-8SZU9aQg0SwYAHolahHTkDWmOfOVaYiEQwEuqHyciwCaHGRtsd3CxNdymTXO86T0tgh2gIVSyyXq8p034XYv9A=="],
 
     "@ardatan/relay-compiler": ["@ardatan/relay-compiler@13.0.1", "", { "dependencies": { "@babel/runtime": "^7.29.2", "immutable": "^5.1.5", "invariant": "^2.2.4" }, "peerDependencies": { "graphql": "*" } }, "sha512-afG3YPwuSA0E5foouZusz5GlXKs74dObv4cuWyLyfKsYFj2r7oGRNB28v18HvwuLSQtQFCi+DpIe0TZkgQDYyg=="],
 
