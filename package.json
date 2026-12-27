@@ -1,6 +1,6 @@
 {
 	"name": "@api-wrappers/anilist-wrapper",
-	"version": "5.0.0",
+	"version": "5.0.1",
 	"description": "Typed AniList client for TypeScript: anime, manga, characters, and user lists, plus raw GraphQL, with rate limits and retries handled.",
 	"type": "module",
 	"main": "./dist/index.cjs",
