@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.1
+
+### Patch Changes
+
+- f8438ec: Clearer package description.
+
 ## 5.0.0
 
 ### Major Changes
