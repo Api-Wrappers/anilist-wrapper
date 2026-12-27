@@ -62,6 +62,7 @@ writeFileSync(
 			paths: { "@api-wrappers/anilist-wrapper": ["../src/index.ts"] },
 		},
 		include: ["./*.ts", "../examples/*.ts"],
+		exclude: [],
 	}),
 );
 
