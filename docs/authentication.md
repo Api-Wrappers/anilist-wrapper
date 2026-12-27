@@ -1,84 +1,65 @@
 # Authentication
 
-Most read-only AniList data is public. You only need a token for private user data and mutations, such as toggling favorites or saving media list progress.
+Public data needs no token. You need one to change anything, and for a user's private data. [Methods](./methods.md) marks each method that needs one, including every favourite toggle.
 
-## Get A Token
+## Pass a token
 
-1. Open [AniList developer settings](https://anilist.co/settings/developer).
-2. Create an API client.
-3. Follow the [official AniList authentication guide](https://docs.anilist.co/guide/auth/) to complete OAuth and receive an access token.
+```ts
+import { AniList } from "@api-wrappers/anilist-wrapper";
 
-For local scripts, store the token in an environment variable:
-
-```bash
-export ANILIST_TOKEN="your_access_token"
+const anilist = new AniList(process.env.ANILIST_TOKEN);
 ```
 
-## Pass The Token
+`token` can also be a function. It runs before every request, so it can read the latest token from wherever you keep it:
 
-```typescript
-import { Anilist } from "@api-wrappers/anilist-wrapper";
+```ts
+import { AniList } from "@api-wrappers/anilist-wrapper";
 
-const anilist = new Anilist(process.env.ANILIST_TOKEN);
+declare function loadToken(): Promise<string | null>;
+const anilist = new AniList({ token: loadToken });
 ```
 
-The wrapper sends `Authorization: Bearer <token>` automatically on every request made through that client.
+## Many users
 
-## Public Vs Authenticated Methods
+On a server, create one client and act for each user with `withToken()`. It is cheap, and shares the connection and the rate limit.
 
-Methods that read public records by username or media ID usually work without a token. Methods that read private user data by numeric user ID or mutate the viewer's account need a token.
+```ts
+const user = anilist.withToken("the user's token");
+const { Viewer } = await user.user.getViewer();
+```
 
-| Service | Method | Auth required |
-| --- | --- | --- |
-| `anime` | `toggleFavorite(animeId)` | Yes |
-| `manga` | `toggleFavorite(mangaId)` | Yes |
-| `character` | `toggleFavoriteCharacter(characterId)` | Yes |
-| `staff` | `toggleFavoriteStaff(staffId)` | Yes |
-| `mediaList` | `saveEntry(variables)` | Yes |
-| `mediaList` | `deleteEntry(id)` | Yes |
-| `user` | `getUserInfo(userId)` | Yes |
-| `user` | `getUserAnimeList(userId, status?)` | Yes |
-| `user` | `getUserMangaList(userId, status?)` | Yes |
-| `user` | `getUserStatistics(userId)` | Yes |
+## Log users in
 
-Username-based user methods, such as `getUserInfoByUsername`, `getUserAnimeListByUsername`, and `getUserStatisticsByUsername`, read public profile data and can be used without a token.
+Create a client in [AniList's developer settings](https://anilist.co/settings/developer), then send the user to the login page:
 
-Anime and manga also keep the older `toggleFavourite(...)` spelling as a
-backwards-compatible alias.
+```ts
+import { getAuthorizeUrl } from "@api-wrappers/anilist-wrapper";
 
-## Save List Progress
-
-```typescript
-import { Anilist, MediaListStatus } from "@api-wrappers/anilist-wrapper";
-
-const anilist = new Anilist(process.env.ANILIST_TOKEN);
-
-const saved = await anilist.mediaList.saveEntry({
-	mediaId: 16498,
-	status: MediaListStatus.Current,
-	progress: 3,
-	score: 8,
+const state = crypto.randomUUID(); // keep it with the user's session
+const url = getAuthorizeUrl({
+  clientId: 1234,
+  redirectUri: "https://example.com/callback",
+  state,
 });
-
-console.log(saved.SaveMediaListEntry?.id);
 ```
 
-Selected mutations can return only the fields you need:
+AniList sends them back to `redirectUri` with a `code` and your `state`. Check the `state`, then trade the code for a token **on your server**:
 
-```typescript
-import { MediaListStatus } from "@api-wrappers/anilist-wrapper";
+```ts
+import { exchangeCode } from "@api-wrappers/anilist-wrapper";
 
-const { mediaList } = await anilist.mediaList.saveEntry(
-	{ mediaId: 16498, status: MediaListStatus.Current, progress: 3 },
-	{ select: { mediaList: { id: true, status: true, progress: true } } },
-);
+const { accessToken, expiresAt } = await exchangeCode({
+  clientId: 1234,
+  clientSecret: process.env.ANILIST_CLIENT_SECRET ?? "",
+  redirectUri: "https://example.com/callback",
+  code: "the code from the URL",
+});
 ```
 
-## Token Safety
+Tokens last a year and can't be refreshed: send the user through the login again after `expiresAt`, or when a request throws an [`AuthError`](./errors.md).
 
-- Do not commit tokens.
-- Do not put tokens in frontend bundles.
-- Use server-side routes for browser apps that need authenticated AniList actions.
-- Treat AniList tokens like passwords because they can access or mutate account data.
+An app without a server can leave `redirectUri` out. AniList then puts the token itself behind the `#` of the URL set for your client.
 
-See [SECURITY.md](../SECURITY.md) for vulnerability reporting.
+## Keep tokens safe
+
+A token can change the user's account. Don't commit one or put one in a web page's code.

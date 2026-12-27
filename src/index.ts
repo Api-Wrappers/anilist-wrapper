@@ -1,192 +1,78 @@
-import type { BaseHttpClient } from "@api-wrappers/api-core";
-import type { ANILISTSDK } from "./@types";
-import type { GraphQLClient } from "./__generated__/anilist-sdk";
-import { type AnilistClientInput, createClientBundle } from "./client";
-import { AnimeService } from "./services/animeService";
-import { CharacterService } from "./services/characterService";
-import { GraphQLService } from "./services/graphqlService";
-import { MangaService } from "./services/mangaService";
-import { MediaListService } from "./services/mediaListService";
-import { MediaService } from "./services/mediaService";
-import { SocialService } from "./services/socialService";
-import { StaffService } from "./services/staffService";
-import { StudioService } from "./services/studioService";
-import { UserService } from "./services/userService";
-
-/** Main class for interacting with the AniList API. */
-class Anilist {
-	private client: ANILISTSDK;
-	private graphQLClient: GraphQLClient;
-	readonly http: BaseHttpClient;
-
-	constructor();
-	constructor(token: string | undefined);
-	constructor(options: Exclude<AnilistClientInput, string | undefined>);
-	constructor(input?: AnilistClientInput) {
-		const { graphQLClient, httpClient, sdkClient } = createClientBundle(input);
-		this.http = httpClient;
-		this.graphQLClient = graphQLClient;
-		this.client = sdkClient;
-
-		this.anime = new AnimeService(this.client, this.graphQLClient);
-		this.character = new CharacterService(this.client, this.graphQLClient);
-		this.graphql = new GraphQLService(this.graphQLClient);
-		this.manga = new MangaService(this.client, this.graphQLClient);
-		this.media = new MediaService(this.client, this.graphQLClient);
-		this.mediaList = new MediaListService(this.client, this.graphQLClient);
-		this.social = new SocialService(this.client, this.graphQLClient);
-		this.staff = new StaffService(this.client, this.graphQLClient);
-		this.studio = new StudioService(this.client, this.graphQLClient);
-		this.user = new UserService(this.client, this.graphQLClient);
-	}
-
-	/** Releases resources held by api-core plugins and transports. */
-	dispose(): Promise<void> {
-		return this.http.dispose();
-	}
-
-	anime: AnimeService;
-	character: CharacterService;
-	graphql: GraphQLService;
-	manga: MangaService;
-	media: MediaService;
-	mediaList: MediaListService;
-	social: SocialService;
-	staff: StaffService;
-	studio: StudioService;
-	user: UserService;
-}
-
 export type {
 	ApiCoreError,
 	ApiPlugin,
 	GraphQLErrorDetail,
-	RateLimitPluginOptions,
+	HeaderRateLimitPluginOptions,
+	Paginator,
 	RetryConfig,
 	Transport,
 } from "@api-wrappers/api-core";
 export {
 	ApiError,
-	createRateLimitPlugin,
+	AuthError,
+	createCachePlugin,
 	GraphQLRequestError,
 	gql,
 	isApiError,
+	isAuthError,
 	isGraphQLRequestError,
+	isNotFoundError,
 	isRateLimitError,
 	isTimeoutError,
+	NotFoundError,
 	RateLimitError,
 	TimeoutError,
 } from "@api-wrappers/api-core";
+export * as AniListOperations from "./__generated__/anilist-operations";
 export * from "./__generated__/anilist-schema";
-export * as AniListOperations from "./__generated__/anilist-sdk";
+export type * from "./__generated__/anilist-selects";
+export { AniList, AniList as Anilist } from "./client/AniList";
 export type {
-	AnilistClientBundle,
-	AnilistClientInput,
-	AnilistOptions,
-	AnilistRequestOptions,
-	AnilistToken,
-} from "./client";
-export {
-	createClient,
-	createClientBundle,
-	createGraphQLClient,
-	createHttpClient,
-	createSdkClient,
-} from "./client";
+	GraphQLDocument,
+	GraphQLOptions,
+} from "./client/AniListConnection";
+export { AniListConnection } from "./client/AniListConnection";
 export type {
-	ExtractedPage,
-	PageExtractor,
-	PageFetcher,
-	PageInfoLike,
-	PaginateOptions,
-} from "./pagination";
-export { collectPages, paginate } from "./pagination";
-export type {
-	ActivityReplyPageSelect,
-	ActivityReplySelect,
-	AiringSchedulePageSelect,
-	AiringScheduleSelect,
-	CharacterPageSelect,
-	CharacterSelect,
-	DeletedSelect,
-	FavouritesSelect,
-	FollowersPageSelect,
-	FollowingPageSelect,
-	MediaListCollectionSelect,
-	MediaListSelect,
-	MediaPageSelect,
-	MediaSelect,
-	MediaTagSelect,
-	PageInfoSelect,
-	ParsedMarkdownSelect,
-	RecommendationPageSelect,
-	RecommendationSelect,
-	ReviewPageSelect,
-	ReviewSelect,
-	SelectedActivityReply,
-	SelectedActivityReplyPage,
-	SelectedAiringSchedule,
-	SelectedAiringSchedulePage,
-	SelectedCharacter,
-	SelectedCharacterPage,
-	SelectedDeleted,
-	SelectedFavourites,
-	SelectedFields,
-	SelectedFollowersPage,
-	SelectedFollowingPage,
-	SelectedMedia,
-	SelectedMediaList,
-	SelectedMediaListCollection,
-	SelectedMediaPage,
-	SelectedMediaTag,
-	SelectedParsedMarkdown,
-	SelectedRecommendation,
-	SelectedRecommendationPage,
-	SelectedReview,
-	SelectedReviewPage,
-	SelectedSiteStatistics,
-	SelectedStaff,
-	SelectedStaffPage,
-	SelectedStudio,
-	SelectedStudioPage,
-	SelectedThread,
-	SelectedThreadComment,
-	SelectedThreadCommentPage,
-	SelectedThreadPage,
-	SelectedUser,
-	SelectedUserPage,
-	SelectedUserStatisticTypes,
-	SiteStatisticsSelect,
-	StaffPageSelect,
-	StaffSelect,
-	StudioPageSelect,
-	StudioSelect,
-	ThreadCommentPageSelect,
-	ThreadCommentSelect,
-	ThreadPageSelect,
-	ThreadSelect,
-	ToSelect,
-	UserPageSelect,
-	UserSelect,
-	UserStatisticTypesSelect,
-} from "./selections";
-export type { GraphQLDocument } from "./services/graphqlService";
+	AniListConfig,
+	AniListMethodOptions,
+	AniListRequestOptions,
+	AniListToken,
+} from "./client/config";
+export type { TypedDocument } from "./client/document";
+export type * from "./select/aliases";
+export type { SelectedFields } from "./select/types";
+export type { BrowseAnimeFilters } from "./services/animeService";
+export { AnimeService } from "./services/animeService";
+export { CharacterService } from "./services/characterService";
+export { GraphQLService } from "./services/graphqlService";
+export type { BrowseMangaFilters } from "./services/mangaService";
+export { MangaService } from "./services/mangaService";
 export type {
 	SaveMediaListEntryInput,
 	UpdateMediaListEntriesInput,
 } from "./services/mediaListService";
+export { MediaListService } from "./services/mediaListService";
 export type { SaveReviewInput } from "./services/mediaService";
+export { MediaService } from "./services/mediaService";
 export type {
 	SaveActivityReplyInput,
 	SaveMessageActivityInput,
 	SaveTextActivityInput,
 	SaveThreadCommentInput,
 	SaveThreadInput,
-	ThreadSearchFilters,
+	ThreadFilters,
 } from "./services/socialService";
-export {
-	ANILIST_MAX_PER_PAGE,
-	assertPositiveInt,
-	normalizePerPage,
-} from "./services/validation";
-export { Anilist, Anilist as AniList };
+export { SocialService } from "./services/socialService";
+export { StaffService } from "./services/staffService";
+export { StudioService } from "./services/studioService";
+export { UserService } from "./services/userService";
+export { ANILIST_MAX_PER_PAGE } from "./utils/assert";
+export type {
+	AniListLogin,
+	AuthorizeUrlOptions,
+	ExchangeCodeOptions,
+} from "./utils/login";
+export { exchangeCode, getAuthorizeUrl } from "./utils/login";
+export { getListEntries, getTitle, toIsoDate } from "./utils/media";
+export type { PagedResult, PageItem, PaginateOptions } from "./utils/paginate";
+export { paginate } from "./utils/paginate";

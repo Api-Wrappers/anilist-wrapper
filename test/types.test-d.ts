@@ -1,115 +1,174 @@
 import type {
+	AniList,
+	Media,
 	MediaListCollectionSelect,
-	MediaPageSelect,
+	MediaListStatus,
 	MediaSelect,
 	SelectedMedia,
 	SelectedMediaListCollection,
-	SelectedMediaPage,
-} from "../src/selections/types";
+} from "../src";
+import { MediaFormat, paginate } from "../src";
 
-// Structural equality that distinguishes `never` from a concrete type.
 type Equal<A, B> =
 	(<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
 		? true
 		: false;
-type Expect<T extends true> = T;
+const expectType = <T extends true>(_: T) => {};
+type Awaited1<T extends (...args: never) => unknown> = Awaited<ReturnType<T>>;
 
-// ── Typed variable selects ────────────────────────────────────────────────────
-// Selection objects stored in typed variables must still map to real fields
-// (regression: every field resolved to `never` because optional `true` did not
-// match `TSelect[K] extends true`).
+declare const anilist: AniList;
 
-const typedSelect = {
+// ── Selections kept in a variable ─────────────────────────────────────────────
+
+const FIELDS = {
 	id: true,
 	title: { userPreferred: true },
-} satisfies MediaSelect;
+	countryOfOrigin: true,
+	characters: { $args: { sort: ["ROLE"], perPage: 5 }, nodes: { id: true } },
+	description: { $args: { asHtml: false } },
+} as const satisfies MediaSelect;
 
-type TypedMedia = SelectedMedia<typeof typedSelect>;
+declare const media: SelectedMedia<typeof FIELDS>;
+expectType<Equal<typeof media.id, number>>(true);
+expectType<
+	Equal<NonNullable<typeof media.title>, { userPreferred: string | null }>
+>(true);
+expectType<Equal<typeof media.countryOfOrigin, string | null>>(true);
+expectType<Equal<typeof media.description, string | null>>(true);
+expectType<
+	Equal<
+		NonNullable<NonNullable<typeof media.characters>["nodes"]>,
+		Array<{ id: number } | null>
+	>
+>(true);
+// @ts-expect-error episodes wasn't selected
+media.episodes;
+// @ts-expect-error directives aren't fields
+media.characters?.$args;
 
-declare const typedMedia: TypedMedia;
+// @ts-expect-error scalars have no fields
+({ countryOfOrigin: {} }) satisfies MediaSelect;
+// @ts-expect-error not an AniList field
+({ nope: true }) satisfies MediaSelect;
+// @ts-expect-error not a sort order
+({ characters: { $args: { sort: ["NOPE"] } } }) satisfies MediaSelect;
 
-const typedId: number = typedMedia.id;
-const typedTitle: string | null | undefined = typedMedia.title?.userPreferred;
-// @ts-expect-error — episodes was not selected
-const typedEpisodes = typedMedia.episodes;
-
-type TypedIdIsNumber = Expect<Equal<TypedMedia["id"], number>>;
-type TypedTitleIsSelected = Expect<
-	Equal<NonNullable<TypedMedia["title"]>, { userPreferred: string | null }>
->;
-
-// ── Opaque scalars ────────────────────────────────────────────────────────────
-// `unknown` scalars (CountryCode, Json) must accept `true` and must not be
-// treated as nested selection objects.
-
-type CountryCodeSelect = NonNullable<MediaSelect["countryOfOrigin"]>;
-
-type CountryCodeSelectIsTrue = Expect<Equal<CountryCodeSelect, true>>;
-
-const countryCodeSelect: CountryCodeSelect = true;
-// @ts-expect-error — opaque scalars cannot be nested selection objects
-const nestedCountryCodeSelect: CountryCodeSelect = {};
-
-const opaqueSelect = { countryOfOrigin: true } satisfies MediaSelect;
-type OpaqueMedia = SelectedMedia<typeof opaqueSelect>;
-
-declare const opaqueMedia: OpaqueMedia;
-
-const countryCode: unknown = opaqueMedia.countryOfOrigin;
-
-// ── Page wrappers ─────────────────────────────────────────────────────────────
-// `SelectedMediaPage` must mirror the character/staff/user page mapped types
-// and must not collapse to `unknown` for non-literal inputs.
-
-type WholeMediaPage = SelectedMediaPage<MediaPageSelect>;
-
-type WholeMediaPageIsNotUnknown = Expect<
-	Equal<Equal<WholeMediaPage, unknown>, false>
->;
-
-declare const wholeMediaPage: WholeMediaPage;
-
-const wholePageInfo = wholeMediaPage.pageInfo;
-const wholeMedia = wholeMediaPage.media;
-
-const pageSelect = {
-	pageInfo: { hasNextPage: true },
-	media: { id: true },
-} satisfies MediaPageSelect;
-
-type ChosenMediaPage = SelectedMediaPage<typeof pageSelect>;
-
-declare const chosenMediaPage: ChosenMediaPage;
-
-const hasNextPage: boolean | null | undefined =
-	chosenMediaPage.pageInfo?.hasNextPage;
-const chosenMedia = chosenMediaPage.media;
-const firstChosenMedia = chosenMedia?.[0];
-
-if (firstChosenMedia) {
-	const chosenId: number = firstChosenMedia.id;
-	// @ts-expect-error — title was not selected
-	const chosenTitle = firstChosenMedia.title;
-}
-
-// ── Nested arrays ─────────────────────────────────────────────────────────────
-// Nested arrays (`MediaListCollection.customLists` is `Array<Array<MediaList>>`)
-// must preserve every nesting layer instead of recursing into array methods.
-
-const nestedArraySelect = {
+// Lists in lists keep every layer.
+const LISTS = {
 	customLists: { id: true },
 } satisfies MediaListCollectionSelect;
+declare const lists: SelectedMediaListCollection<typeof LISTS>;
+expectType<
+	Equal<
+		typeof lists.customLists,
+		Array<Array<{ id: number } | null> | null> | null
+	>
+>(true);
 
-type NestedArrayList = SelectedMediaListCollection<typeof nestedArraySelect>;
+// ── Method results ────────────────────────────────────────────────────────────
 
-declare const nestedArrayList: NestedArrayList;
+async function results() {
+	const byDefault = await anilist.anime.getAnimeById(1);
+	expectType<
+		Equal<NonNullable<typeof byDefault.Media>["episodes"], number | null>
+	>(true);
 
-const customLists = nestedArrayList.customLists;
-const firstCustomListGroup = customLists?.[0];
-const firstCustomList = firstCustomListGroup?.[0];
+	const withSettings = await anilist.anime.getAnimeById(1, { timeoutMs: 1 });
+	expectType<Equal<typeof withSettings, typeof byDefault>>(true);
 
-if (firstCustomList) {
-	const customListId: number = firstCustomList.id;
-	// @ts-expect-error — notes was not selected
-	const customListNotes = firstCustomList.notes;
+	const { Media } = await anilist.anime.getAnimeById(1, {
+		select: { Media: { episodes: true } },
+	});
+	expectType<Equal<typeof Media, { episodes: number | null } | null>>(true);
+
+	// @ts-expect-error the key AniList uses is Media
+	await anilist.anime.getAnimeById(1, { select: { media: { id: true } } });
+	// @ts-expect-error a page needs its list
+	await anilist.anime.getTrendingAnime(1, 1, { select: { Page: {} } });
+
+	const search = await anilist.anime.getAnimeBySearch("x", 1, 1, {
+		select: { Page: { media: { id: true } } },
+	});
+	expectType<
+		Equal<
+			typeof search.Page,
+			{ media: Array<{ id: number } | null> | null } | null
+		>
+	>(true);
+
+	const [one] = await anilist.media.getMany([1]);
+	expectType<Equal<NonNullable<typeof one>["episodes"], number | null>>(true);
+	const [few] = await anilist.media.getMany([1], {
+		select: { title: { romaji: true } },
+	});
+	expectType<Equal<NonNullable<typeof few>["id"], number>>(true);
+	// @ts-expect-error episodes wasn't selected
+	few?.episodes;
+
+	const entry = await anilist.mediaList.getEntry(1);
+	expectType<
+		Equal<NonNullable<typeof entry>["status"], MediaListStatus | null>
+	>(true);
 }
+
+// ── Unions ────────────────────────────────────────────────────────────────────
+
+async function unions() {
+	const { Activity } = await anilist.social.getActivity(1);
+	if (Activity?.__typename === "TextActivity") {
+		expectType<Equal<typeof Activity.text, string | null>>(true);
+	}
+
+	const selected = await anilist.social.getActivity(1, {
+		select: {
+			Activity: {
+				__typename: true,
+				$on: { TextActivity: { text: true }, ListActivity: { status: true } },
+			},
+		},
+	});
+	const activity = selected.Activity;
+	if (activity?.__typename === "TextActivity") {
+		expectType<Equal<typeof activity.text, string | null>>(true);
+		// @ts-expect-error only list activities have a status
+		activity.status;
+	}
+	if (activity?.__typename === "MessageActivity") {
+		// @ts-expect-error nothing was selected for messages
+		activity.message;
+	}
+}
+
+// ── Enums ─────────────────────────────────────────────────────────────────────
+
+anilist.mediaList.saveEntry({ mediaId: 1, status: "PLANNING" });
+anilist.mediaList.getMediaListByUser(1, "ANIME", "CURRENT");
+anilist.anime.browseAnime({ format: MediaFormat.Tv });
+// @ts-expect-error not a status
+anilist.mediaList.saveEntry({ mediaId: 1, status: "planning" });
+// @ts-expect-error needs a mediaId or an id
+anilist.mediaList.saveEntry({ status: "PLANNING" });
+
+// ── Paging ────────────────────────────────────────────────────────────────────
+
+const threads = paginate((page) => anilist.social.getThreads({}, page, 50));
+expectType<Equal<Awaited1<typeof threads.all>[number]["title"], string | null>>(
+	true,
+);
+const ids = paginate((page) =>
+	anilist.anime.getTrendingAnime(page, 50, {
+		select: { Page: { pageInfo: { hasNextPage: true }, media: { id: true } } },
+	}),
+);
+expectType<Equal<Awaited1<typeof ids.all>, Array<{ id: number }>>>(true);
+
+// Every schema type can be written by hand, without a __typename.
+declare const title: Media["title"];
+expectType<
+	Equal<
+		undefined extends NonNullable<typeof title>["__typename"] ? true : false,
+		true
+	>
+>(true);
+
+export { results, unions };

@@ -12,322 +12,100 @@
   <a href="https://github.com/Api-Wrappers/anilist-wrapper/stargazers"><img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/api-wrappers/anilist-wrapper"></a>
 </p>
 
-`@api-wrappers/anilist-wrapper` is a typed AniList GraphQL wrapper for anime,
-manga, characters, staff, users, media lists, and raw GraphQL escape hatches.
-It gives TypeScript and Bun or Node.js apps dedicated services for common
-AniList workflows while keeping direct GraphQL access available when AniList
-supports a field the wrapper has not modeled yet.
+Typed methods for anime, manga, characters, staff, studios, users, lists, and the forum, with raw GraphQL when you need something else.
+
+- Works without a token for public data.
+- `select` asks for only the fields you want, and the result's type matches.
+- Stays within AniList's rate limits by itself.
+- Small bundles: only the operations you use are included.
 
 ## Install
 
 ```bash
 npm install @api-wrappers/anilist-wrapper
-# or
-bun add @api-wrappers/anilist-wrapper
-# or
-pnpm add @api-wrappers/anilist-wrapper
-# or
-yarn add @api-wrappers/anilist-wrapper
 ```
 
-## Quick Start
+Needs Node.js 22 or newer, Bun, or a browser. Ships ESM and CommonJS.
 
-```typescript
-import { Anilist } from "@api-wrappers/anilist-wrapper";
+## Quick start
 
-const anilist = new Anilist();
-const anime = await anilist.anime.getAnimeById(16498);
+```ts
+import { AniList, getTitle } from "@api-wrappers/anilist-wrapper";
 
-console.log(anime.Media?.title?.userPreferred);
+const anilist = new AniList();
+
+const { Media } = await anilist.anime.getAnimeById(16498);
+console.log(getTitle(Media), Media?.episodes);
+
+const { Page } = await anilist.anime.getAnimeBySearch("Frieren", 1, 5);
+for (const anime of Page?.media ?? []) console.log(getTitle(anime));
 ```
 
-## Why Use This Instead Of Raw GraphQL?
+Results have AniList's own shape, so `Media`, `Page` and the rest are the names in [AniList's docs](https://docs.anilist.co). Nearly every field can be `null`.
 
-- Typed services cover common AniList resources without repeating operation
-  strings in every app.
-- Generated GraphQL schema and operation types are exported from the package.
-- The client sets the AniList endpoint, JSON headers, optional bearer auth, and
-  retry behavior for AniList rate-limit responses.
-- Shared fragments keep anime, manga, staff, character, user, and list response
-  shapes consistent across convenience methods.
-- The raw GraphQL service stays available for new AniList fields, one-off
-  queries, or app-specific projections.
+## Only the fields you need
 
-## Why Not Just Use graphql-request?
-
-Use `graphql-request` or another generic GraphQL client if all you need is a
-small transport layer and you want to own every query string yourself.
-
-Use this wrapper when you want AniList-specific service methods, generated
-operation types, documented examples, built-in auth header setup, and a stable
-set of convenience APIs for anime, manga, characters, staff, users, and media
-lists. You can still run custom operations through `anilist.graphql.request`.
-
-## Practical Examples
-
-### Create an unauthenticated client
-
-```typescript
-import { Anilist } from "@api-wrappers/anilist-wrapper";
-
-const anilist = new Anilist();
-```
-
-Most public anime, manga, character, staff, and username-based user reads work
-without a token.
-
-### Create an authenticated client
-
-```typescript
-import { Anilist } from "@api-wrappers/anilist-wrapper";
-
-const anilist = new Anilist(process.env.ANILIST_TOKEN);
-```
-
-Use an authenticated client for private user data, favorites, and media list
-mutations.
-
-Anime and manga favorite mutations use `toggleFavorite(...)`. The older
-`toggleFavourite(...)` spelling remains available as a backwards-compatible
-alias.
-
-### Get anime by ID
-
-```typescript
-const anime = await anilist.anime.getAnimeById(16498);
-
-console.log(anime.Media?.title?.userPreferred);
-console.log(anime.Media?.siteUrl);
-```
-
-### Search anime
-
-```typescript
-const results = await anilist.anime.getAnimeBySearch("Frieren", 1, 5);
-
-for (const media of results.Page?.media ?? []) {
-	console.log(media?.title?.userPreferred, media?.startDate?.year);
-}
-```
-
-### Select only the fields you need
-
-Pass a `select` object to read endpoints or mutations when you want an exact
-response shape. Selected calls use normalized lowercase roots:
-
-```typescript
-const { media } = await anilist.anime.getAnimeById(16498, {
-	select: {
-		media: {
-			id: true,
-			title: { userPreferred: true },
-			startDate: { year: true },
-		},
-	},
+```ts
+const { Media } = await anilist.anime.getAnimeById(16498, {
+  select: {
+    Media: { title: { romaji: true }, episodes: true },
+  },
 });
-
-const { page } = await anilist.anime.getAnimeBySearch("Frieren", 1, 5, {
-	select: {
-		page: {
-			pageInfo: { currentPage: true, hasNextPage: true },
-			media: { id: true, title: { userPreferred: true } },
-		},
-	},
-});
-
-console.log(media?.title?.userPreferred);
-console.log(page?.pageInfo?.hasNextPage);
+console.log(Media?.title?.romaji);
 ```
 
-See the [selection guide](./docs/selection-migration.md) for all endpoint
-roots and mutation examples. Upgrading from v3? Read
-[Migrating to v4](./docs/migrating-to-v4.md).
+See [Selecting fields](./docs/selecting-fields.md) for arguments and unions.
 
-### Get manga
+## Every page
 
-```typescript
-const manga = await anilist.manga.getMangaById(30013);
+```ts
+import { paginate } from "@api-wrappers/anilist-wrapper";
 
-console.log(manga.Media?.title?.userPreferred);
-console.log(manga.Media?.chapters);
-```
-
-### Get character
-
-```typescript
-const character = await anilist.character.getCharacterById(1);
-
-console.log(character.Character?.name?.full);
-console.log(character.Character?.siteUrl);
-```
-
-### Get staff
-
-```typescript
-const staff = await anilist.staff.getStaffById(95269);
-
-console.log(staff.Staff?.name?.full);
-console.log(staff.Staff?.primaryOccupations?.filter(Boolean).join(", "));
-```
-
-### Get a user anime list
-
-```typescript
-import { MediaListStatus } from "@api-wrappers/anilist-wrapper";
-
-const list = await anilist.user.getUserAnimeListByUsername(
-	"example_user",
-	MediaListStatus.Current,
+const results = paginate((page) =>
+  anilist.anime.getAnimeBySearch("Gundam", page, 50),
 );
-
-for (const group of list.MediaListCollection?.lists ?? []) {
-	console.log(group?.entries?.length ?? 0);
-}
+for await (const anime of results) console.log(anime.title?.userPreferred);
 ```
 
-### Update a media list entry
+## A user's list
 
-```typescript
-import { Anilist, MediaListStatus } from "@api-wrappers/anilist-wrapper";
+```ts
+import { AniList } from "@api-wrappers/anilist-wrapper";
 
-const anilist = new Anilist(process.env.ANILIST_TOKEN);
+const anilist = new AniList(process.env.ANILIST_TOKEN);
 
-const saved = await anilist.mediaList.saveEntry({
-	mediaId: 16498,
-	status: MediaListStatus.Current,
-	progress: 1,
-	score: 8,
+const entry = await anilist.mediaList.getEntry(16498);
+await anilist.mediaList.saveEntry({
+  mediaId: 16498,
+  status: "CURRENT",
+  progress: (entry?.progress ?? 0) + 1,
 });
-
-console.log(saved.SaveMediaListEntry?.id);
 ```
 
-`saveEntry` creates or updates the authenticated user's media list entry. AniList
-requires a valid access token for this mutation.
+A token is needed for changes and private data. [Authentication](./docs/authentication.md) shows how to get one.
 
-### Raw GraphQL request
+## Your own GraphQL
 
-```typescript
-import { Anilist, gql } from "@api-wrappers/anilist-wrapper";
-
-const anilist = new Anilist();
-
+```ts
 const data = await anilist.graphql.request<{
-	GenreCollection: Array<string | null> | null;
-}>(gql`
-	query Genres {
-		GenreCollection
-	}
-`);
-
-console.log(data.GenreCollection);
+  Media: { id: number; idMal: number | null } | null;
+}>("query ($id: Int) { Media(id: $id) { id idMal } }", { id: 16498 });
+console.log(data.Media?.idMal);
 ```
 
-## Common App Use Cases
+## Docs
 
-- Anime tracker: search anime, read details, and save watch progress.
-- Manga tracker: search manga, inspect chapters or volumes, and update reading
-  progress.
-- User list importer: read public anime or manga lists by username and map list
-  entries into your app.
-- Recommendation app: combine media details, genres, tags, rankings, relations,
-  and AniList recommendations.
-- AniList dashboard: render user profile data, statistics, current lists, and
-  quick links to AniList pages.
-
-## Services
-
-| Property | Use it for |
-| --- | --- |
-| `anilist.anime` | Anime lookup, search, trending, popular, genre, relations, characters, staff, recommendations, favorites |
-| `anilist.manga` | Manga lookup, search, trending, popular, genre, relations, characters, staff, recommendations, favorites |
-| `anilist.character` | Character lookup, birthdays, favorites |
-| `anilist.staff` | Staff lookup, birthdays, favorites |
-| `anilist.studio` | Studio lookup, search, favorites |
-| `anilist.user` | User profiles, public lists by username, authenticated list/stat queries by user ID |
-| `anilist.media` | Generic media lookup, list access, genres, tags, airing schedules, reviews, recommendations |
-| `anilist.mediaList` | Media list entry lookup, save, bulk update, and delete |
-| `anilist.social` | Follows, notifications, activities, forum threads, likes, site statistics |
-| `anilist.graphql` | Any AniList GraphQL query or mutation |
-
-## Runtime Support
-
-The package ships ESM, CommonJS, and TypeScript declaration output from
-`dist/`. It requires Node.js 18 or newer (for the global `fetch`) and works with
-Bun. CI imports both the ESM and CommonJS builds on Node 18, 20, and 22.
-
-## Generated GraphQL Types
-
-GraphQL schema and operation types are generated into `src/__generated__/` from
-`codegen.yml`, the query documents in `src/queries/`, and the fragments in
-`src/fragments/`. Do not edit generated files by hand.
-
-Run `bun run codegen` when you add or change GraphQL operations, fragments, or
-schema-driven types. The codegen step fetches the AniList schema, writes the
-generated files, then runs `scripts/patch-codegen.ts` so the generated SDK uses
-the package's `@api-wrappers/api-core` GraphQL client shape.
-
-## Docs And Examples
-
-- [Documentation home](docs/index.md)
-- [Practical examples](docs/examples.md)
-- [Authentication guide](docs/authentication.md)
-- [Client options](docs/client-options.md)
-- [Error handling](docs/errors.md)
-- [API reference](docs/api/anime.md)
-- [Runnable examples](examples/README.md)
-- [Contribution ideas](docs/contributing-ideas.md)
-
-Run examples directly from this repo:
-
-```bash
-bun examples/basic-anime.ts
-bun examples/manga-workflow.ts
-bun examples/characters-and-staff.ts
-bun examples/raw-graphql.ts
-ANILIST_TOKEN=... ANILIST_USERNAME=... bun examples/authenticated-user.ts
-```
-
-## Development
-
-```bash
-bun install
-bun run check
-bun run typecheck
-bun run test
-bun run build
-bun run verify
-```
-
-`bun run test` runs deterministic non-network contract tests. Use
-`bun run test:live` for the live AniList smoke tests, which can be affected by
-network availability, upstream API state, and rate limits. `bun run verify` runs
-the local checks, typecheck, build, and Bun pack dry-run.
-
-`bun run test:dist` builds the package and imports both the ESM and CJS bundles
-in Node to smoke-test the public surface. `bun run test:coverage` runs the
-deterministic suite with an lcov report and fails below the 80% line-coverage
-floor. `bun run test:documents` validates every document the selected-query
-tests build against AniList's live schema; run it after changing a selection
-builder.
-
-Use `bun run codegen` only when GraphQL operations, fragments, or generated
-types need to be refreshed. Codegen requires network access to fetch AniList's
-schema, and the `graphql` dev dependency is pinned to `^16` because the
-GraphQL Code Generator plugins do not support the `graphql@17` AST yet. The
-published package does not depend on `graphql` at runtime.
-
-## Release Process
-
-Maintainers use Changesets for releases. Add a changeset for user-facing changes
-with `bun run changeset`; merging the generated version PR on `main` publishes
-to npm and creates GitHub release notes through the release workflow.
+- [Methods](./docs/methods.md): every method, and which need a token
+- [Requests](./docs/requests.md): settings, paging, helpers, caching, and smaller bundles
+- [Selecting fields](./docs/selecting-fields.md)
+- [Authentication](./docs/authentication.md)
+- [Errors and rate limits](./docs/errors.md)
+- [Migrating to 5.0](./docs/migrating-to-v5.md), and [to 4.0](./docs/migrating-to-v4.md)
+- [Examples](./examples/README.md) you can run
 
 ## Contributing
 
-Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md),
-[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md) before
-contributing.
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

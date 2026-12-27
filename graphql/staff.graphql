@@ -1,0 +1,67 @@
+query GetStaffById($id: Int!) {
+  Staff(id: $id) {
+    ...StaffFragment
+    isFavourite
+    favourites
+    staffMedia {
+      nodes {
+        id
+        title {
+          romaji
+          english
+          native
+          userPreferred
+        }
+        type
+      }
+    }
+    characters {
+      nodes {
+        ...CharacterFragment
+      }
+    }
+    characterMedia {
+      nodes {
+        id
+        title {
+          romaji
+          english
+          native
+          userPreferred
+        }
+        type
+      }
+    }
+  }
+}
+
+query StaffBirthdayToday($page: Int, $perPage: Int) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+    }
+    staff(isBirthday: true) {
+      id
+      name {
+        alternative
+        first
+        full
+        last
+        middle
+        native
+        userPreferred
+      }
+    }
+  }
+}
+
+mutation ToggleFavoriteStaff($staffID: Int!) {
+  ToggleFavourite(staffId: $staffID) {
+    staff(page: 1, perPage: 25) {
+      nodes {
+        id
+      }
+    }
+  }
+}

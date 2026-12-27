@@ -1,5 +1,7 @@
 # Migrating To v4
 
+This guide is about 4.0. For 5.0, follow [its own guide](./migrating-to-v5.md) afterwards.
+
 v4 removes the selection shapes that were deprecated in v3, fixes selected
 queries that silently differed from their unselected versions, and validates
 arguments before any request is sent. Calls without `select` return the same
@@ -55,9 +57,6 @@ const { media } = await anilist.anime.getAnimeById(16498, {
 | `{ deleted: true }` on `deleteEntry` | `{ DeleteMediaListEntry }` | `{ deleteMediaListEntry: { deleted: true } }` | `{ deleteMediaListEntry }` |
 | `{ anime: { ... } }` on a favourite toggle | `{ ToggleFavourite }` | `{ favorites: { anime: { ... } } }` | `{ favorites }` |
 | `{ pageInfo, media }` on a page method | `{ page }` | `{ page: { pageInfo, media } }` | `{ page }` |
-
-The [selection guide](./selection-migration.md#root-map) lists the root for
-every method.
 
 A mixed selection such as `{ select: { id: true, staff: { id: true } } }` used
 to be read as a direct `Staff` selection. In v4 it throws. Write
@@ -153,7 +152,7 @@ instead of throwing, which makes conditional selections easier to build.
 - Node.js 18 or newer is required (`engines.node: ">=18"`).
 - The package is marked `sideEffects: false`, and `./package.json` is exported.
 - The `Anilist` constructor still accepts a token string. It also accepts an
-  options object; see [Client options](./client-options.md).
+  options object; see the [4.0 docs](https://github.com/Api-Wrappers/anilist-wrapper/tree/v4.0.1/docs).
 
 ## New In v4
 

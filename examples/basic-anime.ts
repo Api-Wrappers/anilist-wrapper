@@ -1,54 +1,26 @@
 /**
- * Anime workflow example.
+ * Anime lookup, search, and lists.
  *
  * Run with:
  *   bun examples/basic-anime.ts
  */
-import { Anilist } from "../src/index.ts";
+import { AniList, getTitle } from "../src/index.ts";
 
-const anilist = new Anilist();
+const anilist = new AniList();
 
-const titleOf = (
-	media:
-		| {
-				title?: {
-					userPreferred?: string | null;
-					english?: string | null;
-					romaji?: string | null;
-				} | null;
-		  }
-		| null
-		| undefined,
-) =>
-	media?.title?.userPreferred ?? media?.title?.english ?? media?.title?.romaji;
-
-const printTitles = (
-	label: string,
-	media: Array<Parameters<typeof titleOf>[0]> | null | undefined,
-) => {
-	console.log(`\n${label}`);
-
-	for (const item of media?.slice(0, 5) ?? []) {
-		console.log(`- ${titleOf(item) ?? "Untitled"}`);
-	}
-};
-
-const anime = await anilist.anime.getAnimeById(16498);
-
+const { Media } = await anilist.anime.getAnimeById(16498);
 console.log("Lookup by ID");
-console.log(`- Title: ${titleOf(anime.Media)}`);
-console.log(`- Episodes: ${anime.Media?.episodes ?? "unknown"}`);
-console.log(`- URL: ${anime.Media?.siteUrl ?? "unknown"}`);
+console.log(`- Title: ${getTitle(Media)}`);
+console.log(`- Episodes: ${Media?.episodes ?? "unknown"}`);
+console.log(`- URL: ${Media?.siteUrl ?? "unknown"}`);
 
-const search = await anilist.anime.getAnimeBySearch(
-	"Fullmetal Alchemist",
-	1,
-	5,
-);
-printTitles("Search results", search.Page?.media);
-
-const trending = await anilist.anime.getTrendingAnime(1, 5);
-printTitles("Trending now", trending.Page?.media);
-
-const action = await anilist.anime.getAnimeListByGenre("Action", 1, 5);
-printTitles("Action anime", action.Page?.media);
+const lists = {
+	"Search results": anilist.anime.getAnimeBySearch("Fullmetal Alchemist", 1, 5),
+	"Trending now": anilist.anime.getTrendingAnime(1, 5),
+	"Action anime": anilist.anime.getAnimeListByGenre("Action", 1, 5),
+};
+for (const [label, request] of Object.entries(lists)) {
+	const { Page } = await request;
+	console.log(`\n${label}`);
+	for (const anime of Page?.media ?? []) console.log(`- ${getTitle(anime)}`);
+}

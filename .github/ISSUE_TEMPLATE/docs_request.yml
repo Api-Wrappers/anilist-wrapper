@@ -16,7 +16,7 @@ body:
     attributes:
       label: Page or file
       description: Link the README, docs page, example, or source file if known.
-      placeholder: docs/api/anime.md
+      placeholder: docs/requests.md
   - type: textarea
     id: expected-docs
     attributes:

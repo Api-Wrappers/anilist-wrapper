@@ -1,0 +1,268 @@
+query GetUserAnimeList($userId: Int, $status: MediaListStatus) {
+  MediaListCollection(userId: $userId, type: ANIME, status: $status) {
+    lists {
+      name
+      status
+      isCustomList
+      isSplitCompletedList
+      entries {
+        ...MediaListFragment
+      }
+    }
+  }
+}
+
+query GetUserAnimeListByUsername($userName: String, $status: MediaListStatus) {
+  MediaListCollection(userName: $userName, type: ANIME, status: $status) {
+    lists {
+      name
+      status
+      isCustomList
+      isSplitCompletedList
+      entries {
+        ...MediaListFragment
+      }
+    }
+  }
+}
+
+query GetUserInfo($id: Int) {
+  User(id: $id) {
+    ...UserFragment
+  }
+}
+
+query GetUserInfoByUsername($userName: String) {
+  User(name: $userName) {
+    ...UserFragment
+  }
+}
+
+query GetUserList($page: Int, $perPage: Int) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+    }
+    users {
+      ...UserFragment
+    }
+  }
+}
+
+query GetUserMangaList($userId: Int, $status: MediaListStatus) {
+  MediaListCollection(userId: $userId, type: MANGA, status: $status) {
+    lists {
+      name
+      status
+      isCustomList
+      isSplitCompletedList
+      entries {
+        ...MediaListFragment
+      }
+    }
+  }
+}
+
+query GetUserMangaListByUsername($userName: String, $status: MediaListStatus) {
+  MediaListCollection(userName: $userName, type: MANGA, status: $status) {
+    lists {
+      name
+      status
+      isCustomList
+      isSplitCompletedList
+      entries {
+        ...MediaListFragment
+      }
+    }
+  }
+}
+
+query GetUserReviews($userId: Int, $page: Int = 1, $perPage: Int = 10) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+      total
+    }
+    reviews(userId: $userId) {
+      ...ReviewFragment
+    }
+  }
+}
+
+query GetUserStatistics($id: Int) {
+  User(id: $id) {
+    statistics {
+      anime {
+        count
+        meanScore
+        minutesWatched
+        episodesWatched
+        standardDeviation
+        genres(limit: 10, sort: COUNT_DESC) {
+          genre
+          count
+          meanScore
+          minutesWatched
+        }
+        tags(limit: 10, sort: COUNT_DESC) {
+          tag {
+            id
+            name
+          }
+          count
+          meanScore
+          minutesWatched
+        }
+        statuses {
+          status
+          count
+          meanScore
+          minutesWatched
+        }
+        formats {
+          format
+          count
+          meanScore
+          minutesWatched
+        }
+        releaseYears {
+          releaseYear
+          count
+          meanScore
+          minutesWatched
+        }
+      }
+      manga {
+        count
+        meanScore
+        chaptersRead
+        volumesRead
+        standardDeviation
+        genres(limit: 10, sort: COUNT_DESC) {
+          genre
+          count
+          meanScore
+          chaptersRead
+        }
+        tags(limit: 10, sort: COUNT_DESC) {
+          tag {
+            id
+            name
+          }
+          count
+          meanScore
+          chaptersRead
+        }
+        statuses {
+          status
+          count
+          meanScore
+          chaptersRead
+        }
+        formats {
+          format
+          count
+          meanScore
+          chaptersRead
+        }
+      }
+    }
+  }
+}
+
+query GetUserStatisticsByUsername($userName: String) {
+  User(name: $userName) {
+    statistics {
+      anime {
+        count
+        meanScore
+        minutesWatched
+        episodesWatched
+        standardDeviation
+        genres(limit: 10, sort: COUNT_DESC) {
+          genre
+          count
+          meanScore
+          minutesWatched
+        }
+        tags(limit: 10, sort: COUNT_DESC) {
+          tag {
+            id
+            name
+          }
+          count
+          meanScore
+          minutesWatched
+        }
+        statuses {
+          status
+          count
+          meanScore
+          minutesWatched
+        }
+        formats {
+          format
+          count
+          meanScore
+          minutesWatched
+        }
+        releaseYears {
+          releaseYear
+          count
+          meanScore
+          minutesWatched
+        }
+      }
+      manga {
+        count
+        meanScore
+        chaptersRead
+        volumesRead
+        standardDeviation
+        genres(limit: 10, sort: COUNT_DESC) {
+          genre
+          count
+          meanScore
+          chaptersRead
+        }
+        tags(limit: 10, sort: COUNT_DESC) {
+          tag {
+            id
+            name
+          }
+          count
+          meanScore
+          chaptersRead
+        }
+        statuses {
+          status
+          count
+          meanScore
+          chaptersRead
+        }
+        formats {
+          format
+          count
+          meanScore
+          chaptersRead
+        }
+      }
+    }
+  }
+}
+
+query GetViewer {
+  Viewer {
+    ...UserFragment
+  }
+}
+
+query GetViewerStatistics {
+  Viewer {
+    statistics {
+      ...UserStatisticsFragment
+    }
+  }
+}

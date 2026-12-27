@@ -4,9 +4,9 @@
  * Run with:
  *   bun examples/characters-and-staff.ts
  */
-import { Anilist } from "../src/index.ts";
+import { AniList } from "../src/index.ts";
 
-const anilist = new Anilist();
+const anilist = new AniList();
 
 const character = await anilist.character.getCharacterById(1);
 console.log("Character lookup");

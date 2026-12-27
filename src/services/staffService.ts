@@ -1,149 +1,48 @@
-import type { ANILISTSDK } from "../@types";
-import type { GraphQLClient } from "../__generated__/anilist-sdk";
 import {
-	buildStaffByIdDocument,
-	buildStaffPageDocument,
-	buildToggleFavouriteDocument,
-} from "../selections/builder";
-import type { RootSelectionOption } from "../selections/options";
-import {
-	hasSelection,
-	resolvePageSelection,
-	resolveSelection,
-} from "../selections/options";
-import type {
-	FavouritesSelect,
-	SelectedFavourites,
-	SelectedStaff,
-	SelectedStaffPage,
-	StaffPageSelect,
-	StaffSelect,
-} from "../selections/types";
-import { assertPositiveInt, normalizePerPage } from "./validation";
+	GetStaffByIdDocument,
+	type GetStaffByIdSelect,
+	StaffBirthdayTodayDocument,
+	type StaffBirthdayTodaySelect,
+	ToggleFavoriteStaffDocument,
+	type ToggleFavoriteStaffSelect,
+} from "../__generated__/anilist-operations";
+import type { AniListConnection } from "../client/AniListConnection";
+import type { AniListMethodOptions } from "../client/config";
+import { assertPositiveInt, pageVariables } from "../utils/assert";
 
-/**
- * Service class for interacting with AniList staff-related queries.
- */
+/** Staff and favourites. */
 export class StaffService {
-	private client: ANILISTSDK;
-	private graphQLClient: GraphQLClient | undefined;
+	constructor(private readonly client: AniListConnection) {}
 
-	/**
-	 * Constructs a new StaffService instance.
-	 * @param client - An instance of the AniList SDK client.
-	 * @param graphQLClient - Optional low-level GraphQL client for selected queries.
-	 */
-	constructor(client: ANILISTSDK, graphQLClient?: GraphQLClient) {
-		this.client = client;
-		this.graphQLClient = graphQLClient;
-	}
-
-	/**
-	 * Retrieves staff information by staff ID.
-	 * @param id - The unique ID of the staff member.
-	 * @returns A promise resolving to the staff information.
-	 */
-	getStaffById(id: number): ReturnType<ANILISTSDK["GetStaffById"]>;
-	getStaffById<TSelect extends StaffSelect>(
+	/** Gets one staff member, with their characters and media. */
+	getStaffById<TSelect extends GetStaffByIdSelect | undefined = undefined>(
 		id: number,
-		options: RootSelectionOption<"staff", TSelect>,
-	): Promise<{ staff: SelectedStaff<TSelect> | null }>;
-	getStaffById<TSelect extends StaffSelect>(
-		id: number,
-		options?: RootSelectionOption<"staff", TSelect>,
-	): unknown {
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(id);
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "staff");
-			const document = buildStaffByIdDocument(select);
-			return this.graphQLClient
-				.request<{ Staff: SelectedStaff<TSelect> | null }, { id: number }>({
-					document,
-					variables: { id },
-				})
-				.then((raw) => ({ staff: raw.Staff }));
-		}
-		return this.client.GetStaffById({ id });
+		return this.client.run(GetStaffByIdDocument, { id }, options);
 	}
 
-	/**
-	 * Retrieves a list of staff members who have birthdays today.
-	 * @param page - Optional page number for pagination. Defaults to 1.
-	 * @param perPage - Optional number of staff members per page. Defaults to 25.
-	 * @returns A promise resolving to the staff birthday list.
-	 */
-	getStaffBirthdayToday(
-		page?: number,
-		perPage?: number,
-	): ReturnType<ANILISTSDK["StaffBirthdayToday"]>;
-	getStaffBirthdayToday<TSelect extends StaffPageSelect>(
-		page: number,
-		perPage: number,
-		options: { select: { page: TSelect } },
-	): Promise<{ page: SelectedStaffPage<TSelect> | null }>;
-	getStaffBirthdayToday<TSelect extends StaffPageSelect>(
-		page = 1,
-		perPage = 25,
-		options?: { select: { page: TSelect } },
-	):
-		| ReturnType<ANILISTSDK["StaffBirthdayToday"]>
-		| Promise<{ page: SelectedStaffPage<TSelect> | null }> {
-		normalizePerPage(perPage, 25);
-		if (options?.select !== undefined) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const document = buildStaffPageDocument(
-				"SelectedStaffBirthdayToday",
-				"($page: Int, $perPage: Int)",
-				["isBirthday: true"],
-				resolvePageSelection<TSelect>(options.select, "staff"),
-			);
-			const selected: Promise<{ page: SelectedStaffPage<TSelect> | null }> =
-				this.graphQLClient
-					.request<
-						{ Page: SelectedStaffPage<TSelect> | null },
-						{ page: number; perPage: number }
-					>({ document, variables: { page, perPage } })
-					.then((raw) => ({ page: raw.Page }));
-			return selected;
-		}
-		return this.client.StaffBirthdayToday({ page, perPage });
+	/** Gets the staff whose birthday is today. */
+	getStaffBirthdayToday<
+		TSelect extends StaffBirthdayTodaySelect | undefined = undefined,
+	>(page = 1, perPage = 25, options?: AniListMethodOptions<TSelect>) {
+		return this.client.run(
+			StaffBirthdayTodayDocument,
+			{ ...pageVariables(page, perPage) },
+			options,
+		);
 	}
 
-	/**
-	 * Toggles the favorite status of a staff member.
-	 * @param staffId - The ID of the staff member to toggle as favorite.
-	 * @returns A promise resolving to the result of the toggle mutation.
-	 */
-	toggleFavoriteStaff(
-		staffId: number,
-	): ReturnType<ANILISTSDK["ToggleFavoriteStaff"]>;
-	toggleFavoriteStaff<TSelect extends FavouritesSelect>(
-		staffId: number,
-		options: RootSelectionOption<"favorites", TSelect>,
-	): Promise<{ favorites: SelectedFavourites<TSelect> | null }>;
-	toggleFavoriteStaff<TSelect extends FavouritesSelect>(
-		staffId: number,
-		options?: RootSelectionOption<"favorites", TSelect>,
-	): unknown {
+	/** Adds a staff member to the signed-in user's favourites, or removes them. Needs a token. */
+	toggleFavoriteStaff<
+		TSelect extends ToggleFavoriteStaffSelect | undefined = undefined,
+	>(staffId: number, options?: AniListMethodOptions<TSelect>) {
 		assertPositiveInt(staffId, "staffId");
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "favorites");
-			const document = buildToggleFavouriteDocument(select, "staffId");
-			return this.graphQLClient
-				.request<
-					{ ToggleFavourite: SelectedFavourites<TSelect> | null },
-					{ id: number }
-				>({ document, variables: { id: staffId } })
-				.then((raw) => ({ favorites: raw.ToggleFavourite }));
-		}
-		return this.client.ToggleFavoriteStaff({ staffID: staffId });
+		return this.client.run(
+			ToggleFavoriteStaffDocument,
+			{ staffID: staffId },
+			options,
+		);
 	}
 }

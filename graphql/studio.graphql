@@ -1,0 +1,30 @@
+query GetStudioById($id: Int!) {
+  Studio(id: $id) {
+    ...StudioFragment
+  }
+}
+
+query SearchStudio($query: String, $page: Int, $perPage: Int) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      total
+      perPage
+      currentPage
+      lastPage
+      hasNextPage
+    }
+    studios(search: $query) {
+      ...StudioNodeFragment
+    }
+  }
+}
+
+mutation ToggleFavoriteStudio($studioId: Int!) {
+  ToggleFavourite(studioId: $studioId) {
+    studios(page: 1, perPage: 25) {
+      nodes {
+        id
+      }
+    }
+  }
+}

@@ -1,0 +1,223 @@
+query GetAnimeBrowse($genre: String, $format: MediaFormat, $status: MediaStatus, $seasonYear: Int, $page: Int = 1, $perPage: Int = 10) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+      total
+    }
+    media(
+      genre: $genre
+      format: $format
+      status: $status
+      seasonYear: $seasonYear
+      type: ANIME
+      sort: POPULARITY_DESC
+      isAdult: false
+    ) {
+      id
+      title {
+        english
+        romaji
+        native
+        userPreferred
+      }
+      coverImage {
+        extraLarge
+        large
+      }
+      bannerImage
+      genres
+      format
+      status
+      seasonYear
+      averageScore
+      episodes
+    }
+  }
+}
+
+query GetAnimeById($id: Int!) {
+  Media(id: $id, type: ANIME) {
+    ...MediaDetailedFragment
+    nextAiringEpisode {
+      ...AiringScheduleFragment
+    }
+    characters {
+      edges {
+        role
+        node {
+          ...CharacterFragment
+        }
+      }
+    }
+    staff {
+      edges {
+        role
+        node {
+          ...StaffFragment
+        }
+      }
+    }
+    studios {
+      edges {
+        node {
+          ...StudioFragment
+        }
+      }
+    }
+  }
+}
+
+query GetAnimeByTitle($title: String!, $page: Int = 1, $perPage: Int = 1) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+    }
+    media(search: $title, type: ANIME) {
+      ...MediaFragment
+    }
+  }
+}
+
+query GetAnimeCharacters($id: Int) {
+  Media(id: $id, type: ANIME) {
+    characters {
+      edges {
+        role
+        node {
+          ...CharacterFragment
+        }
+      }
+    }
+  }
+}
+
+query GetAnimeListByGenre($genre: String!, $page: Int = 1, $perPage: Int = 10) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+    }
+    media(genre: $genre, type: ANIME) {
+      ...MediaFragment
+    }
+  }
+}
+
+query GetAnimePopular($page: Int = 1, $perPage: Int = 20) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+    }
+    media(sort: POPULARITY_DESC, type: ANIME) {
+      ...MediaFragment
+    }
+  }
+}
+
+query GetAnimeRecommendations($id: Int) {
+  Media(id: $id, type: ANIME) {
+    recommendations {
+      edges {
+        node {
+          media {
+            ...MediaFragment
+          }
+        }
+      }
+    }
+  }
+}
+
+query GetAnimeRelations($id: Int) {
+  Media(id: $id, type: ANIME) {
+    relations {
+      edges {
+        relationType
+        node {
+          ...MediaFragment
+        }
+      }
+    }
+  }
+}
+
+query GetAnimeStaff($id: Int) {
+  Media(id: $id, type: ANIME) {
+    staff {
+      edges {
+        role
+        node {
+          ...StaffFragment
+        }
+      }
+    }
+  }
+}
+
+query GetAnimeTrending($page: Int = 1, $perPage: Int = 20) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+    }
+    media(sort: TRENDING_DESC, type: ANIME) {
+      ...MediaFragment
+    }
+  }
+}
+
+query GetSeasonalAnime($season: MediaSeason, $seasonYear: Int, $page: Int, $perPage: Int) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+    }
+    media(
+      season: $season
+      seasonYear: $seasonYear
+      type: ANIME
+      sort: POPULARITY_DESC
+      isAdult: false
+    ) {
+      id
+      title {
+        english
+        romaji
+        native
+        userPreferred
+      }
+      coverImage {
+        extraLarge
+        large
+      }
+      bannerImage
+      genres
+      seasonYear
+      season
+    }
+  }
+}
+
+query SearchAnime($query: String, $page: Int, $perPage: Int) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+    }
+    media(search: $query, type: ANIME) {
+      ...MediaFragment
+    }
+  }
+}
+
+mutation ToggleFavoriteAnime($animeId: Int!) {
+  ToggleFavourite(animeId: $animeId) {
+    anime(page: 1, perPage: 25) {
+      nodes {
+        id
+      }
+    }
+  }
+}

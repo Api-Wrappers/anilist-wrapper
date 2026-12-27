@@ -18,11 +18,6 @@ Fixes #
 
 List the commands you ran:
 
-- [ ] `bun install`
-- [ ] `bun run check`
-- [ ] `bun run typecheck`
-- [ ] `bun test`
-- [ ] `bun run build`
 - [ ] `bun run verify`
 - [ ] `bun run codegen` when GraphQL operations, fragments, or generated types changed
 

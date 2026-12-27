@@ -4,9 +4,9 @@
  * Run with:
  *   bun examples/raw-graphql.ts
  */
-import { Anilist, gql } from "../src/index.ts";
+import { AniList, gql } from "../src/index.ts";
 
-const anilist = new Anilist();
+const anilist = new AniList();
 
 const genres = await anilist.graphql.request<{
 	GenreCollection: Array<string | null> | null;

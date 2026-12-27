@@ -1,422 +1,168 @@
-import type { ANILISTSDK, MediaTypeNonEnum } from "../@types";
-import type {
-	DeleteMediaListEntryMutation,
-	FuzzyDateInput,
-	GraphQLClient,
-	MediaListStatus,
-	SaveMediaListEntryMutation,
-	SaveMediaListEntryMutationVariables,
-	UpdateMediaListEntriesMutationVariables,
-} from "../__generated__/anilist-sdk";
 import {
-	buildDeleteCustomListDocument,
-	buildDeleteMediaListEntryDocument,
-	buildMediaListByIdDocument,
-	buildMediaListCollectionByUserDocument,
-	buildSaveMediaListEntryDocument,
-	buildUpdateMediaListEntriesDocument,
-} from "../selections/builder";
-import type { RootSelectionOption } from "../selections/options";
-import { hasSelection, resolveSelection } from "../selections/options";
+	DeleteCustomListDocument,
+	type DeleteCustomListSelect,
+	DeleteMediaListEntryDocument,
+	type DeleteMediaListEntrySelect,
+	GetMediaListByUserByUsernameDocument,
+	type GetMediaListByUserByUsernameSelect,
+	GetMediaListByUserDocument,
+	type GetMediaListByUserSelect,
+	GetMediaListDocument,
+	GetMediaListEntryDocument,
+	type GetMediaListEntryQuery,
+	type GetMediaListSelect,
+	SaveMediaListEntryDocument,
+	type SaveMediaListEntryMutationVariables,
+	type SaveMediaListEntrySelect,
+	UpdateMediaListEntriesDocument,
+	type UpdateMediaListEntriesMutationVariables,
+	type UpdateMediaListEntriesSelect,
+} from "../__generated__/anilist-operations";
 import type {
-	DeletedSelect,
-	MediaListCollectionSelect,
-	MediaListSelect,
-	SelectedDeleted,
-	SelectedMediaList,
-	SelectedMediaListCollection,
-} from "../selections/types";
-import { toMediaType } from "./mediaType";
-import { assertOptionalStatus, assertPositiveInt } from "./validation";
+	MediaList,
+	MediaListStatus,
+	MediaType,
+} from "../__generated__/anilist-schema";
+import type { MediaListSelect } from "../__generated__/anilist-selects";
+import type { AniListConnection } from "../client/AniListConnection";
+import type { AniListMethodOptions } from "../client/config";
+import type { SelectedFields } from "../select/types";
+import { assertPositiveInt } from "../utils/assert";
 
-type SaveMediaListEntryFields = {
-	status?: MediaListStatus | null;
-	score?: number | null;
-	scoreRaw?: number | null;
-	progress?: number | null;
-	progressVolumes?: number | null;
-	repeat?: number | null;
-	private?: boolean | null;
-	notes?: string | null;
-	startedAt?: FuzzyDateInput | null;
-	completedAt?: FuzzyDateInput | null;
-	advancedScores?: Array<number | null> | null;
-	customLists?: Array<string | null> | null;
-	hiddenFromStatusLists?: boolean | null;
-	priority?: number | null;
-};
-
-export type SaveMediaListEntryInput = SaveMediaListEntryFields &
-	(
-		| { mediaId: number; id?: number | null }
-		| { id: number; mediaId?: number | null }
-	);
+/** Fields to save, for a title (`mediaId`) or an existing entry (`id`). */
+export type SaveMediaListEntryInput = SaveMediaListEntryMutationVariables &
+	({ mediaId: number } | { id: number });
 
 export type UpdateMediaListEntriesInput = Omit<
-	SaveMediaListEntryFields,
-	"customLists"
-> & {
-	ids: number[];
-};
+	UpdateMediaListEntriesMutationVariables,
+	"ids"
+> & { ids: number[] };
 
-/**
- * Service class for retrieving and managing media lists from AniList.
- */
+type ListEntry<TSelect> = [TSelect] extends [never]
+	? NonNullable<NonNullable<GetMediaListEntryQuery["Media"]>["mediaListEntry"]>
+	: SelectedFields<MediaList, TSelect>;
+
+/** Reads and changes entries on users' anime and manga lists. */
 export class MediaListService {
-	private client: ANILISTSDK;
-	private graphQLClient: GraphQLClient | undefined;
+	constructor(private readonly client: AniListConnection) {}
 
 	/**
-	 * Constructs a new MediaListService instance.
-	 * @param client - An instance of the AniList SDK client.
-	 * @param graphQLClient - Optional low-level GraphQL client for selected queries.
+	 * Gets the signed-in user's entry for an anime or manga, or `null` when it
+	 * isn't on their list. Needs a token.
 	 */
-	constructor(client: ANILISTSDK, graphQLClient?: GraphQLClient) {
-		this.client = client;
-		this.graphQLClient = graphQLClient;
+	async getEntry<TSelect extends MediaListSelect = never>(
+		mediaId: number,
+		{ select, ...options }: AniListMethodOptions<TSelect> = {},
+	): Promise<ListEntry<TSelect> | null> {
+		assertPositiveInt(mediaId, "mediaId");
+		const document = select
+			? GetMediaListEntryDocument.select({ Media: { mediaListEntry: select } })
+			: GetMediaListEntryDocument;
+		const { Media } = await this.client.request<{
+			Media: { mediaListEntry: ListEntry<TSelect> | null } | null;
+		}>(String(document), { mediaId }, options);
+		return Media?.mediaListEntry ?? null;
 	}
 
-	/**
-	 * Retrieves a user's media list by ID.
-	 * @param id - The ID of the list to retrieve.
-	 * @returns A promise resolving to the media list.
-	 */
-	getMediaList(id: number): ReturnType<ANILISTSDK["GetMediaList"]>;
-	getMediaList<TSelect extends MediaListSelect>(
+	/** Gets one entry by its own id, not the id of its media. */
+	getMediaList<TSelect extends GetMediaListSelect | undefined = undefined>(
 		id: number,
-		options: RootSelectionOption<"mediaList", TSelect>,
-	): Promise<{ mediaList: SelectedMediaList<TSelect> | null }>;
-	getMediaList<TSelect extends MediaListSelect>(
-		id: number,
-		options?: RootSelectionOption<"mediaList", TSelect>,
-	): unknown {
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(id);
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "mediaList");
-			const document = buildMediaListByIdDocument(select);
-			return this.graphQLClient
-				.request<
-					{ MediaList: SelectedMediaList<TSelect> | null },
-					{ id: number }
-				>({ document, variables: { id } })
-				.then((raw) => ({ mediaList: raw.MediaList }));
-		}
-		return this.client.GetMediaList({ id });
+		return this.client.run(GetMediaListDocument, { id }, options);
 	}
 
-	/**
-	 * Retrieves a media list using the user ID.
-	 * @param userId - The ID of the user whose media list to retrieve.
-	 * @param mediaType - The media type ("ANIME" or "MANGA").
-	 * @param status - Optional media list status filter.
-	 * @returns A promise resolving to the user's media list.
-	 */
-	getMediaListByUser(
+	/** Gets a user's anime or manga lists, all of them unless there is a `status`. */
+	getMediaListByUser<
+		TSelect extends GetMediaListByUserSelect | undefined = undefined,
+	>(
 		userId: number,
-		mediaType: MediaTypeNonEnum,
+		mediaType: MediaType,
 		status?: MediaListStatus,
-	): ReturnType<ANILISTSDK["GetMediaListByUser"]>;
-	getMediaListByUser<TSelect extends MediaListCollectionSelect>(
-		userId: number,
-		mediaType: MediaTypeNonEnum,
-		status: MediaListStatus | undefined,
-		options: RootSelectionOption<"mediaListCollection", TSelect>,
-	): Promise<{
-		mediaListCollection: SelectedMediaListCollection<TSelect> | null;
-	}>;
-	getMediaListByUser<TSelect extends MediaListCollectionSelect>(
-		userId: number,
-		mediaType: MediaTypeNonEnum,
-		status?: MediaListStatus,
-		options?: RootSelectionOption<"mediaListCollection", TSelect>,
-	): unknown {
-		assertOptionalStatus(status);
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(userId, "userId");
-		const normalizedType = toMediaType(mediaType);
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "mediaListCollection");
-			const document = buildMediaListCollectionByUserDocument(select, "id");
-			return this.graphQLClient
-				.request<
-					{ MediaListCollection: SelectedMediaListCollection<TSelect> | null },
-					{
-						userId: number;
-						mediaType: ReturnType<typeof toMediaType>;
-						status?: MediaListStatus;
-					}
-				>({
-					document,
-					variables: {
-						userId,
-						mediaType: normalizedType,
-						...(status !== undefined ? { status } : {}),
-					},
-				})
-				.then((raw) => ({ mediaListCollection: raw.MediaListCollection }));
+		return this.client.run(
+			GetMediaListByUserDocument,
+			{ userId, mediaType, status },
+			options,
+		);
+	}
+
+	/** Gets a user's anime or manga lists, all of them unless there is a `status`. */
+	getMediaListByUsername<
+		TSelect extends GetMediaListByUserByUsernameSelect | undefined = undefined,
+	>(
+		userName: string,
+		mediaType: MediaType,
+		status?: MediaListStatus,
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		return this.client.run(
+			GetMediaListByUserByUsernameDocument,
+			{ userName, mediaType, status },
+			options,
+		);
+	}
+
+	/**
+	 * Adds a title to the signed-in user's list, or changes its entry. Fields
+	 * left out keep their value. Needs a token.
+	 */
+	saveEntry<TSelect extends SaveMediaListEntrySelect | undefined = undefined>(
+		input: SaveMediaListEntryInput,
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		if (input.id == null && input.mediaId == null) {
+			throw new TypeError("saveEntry needs a mediaId or an id.");
 		}
-		return this.client.GetMediaListByUser({
-			userId,
-			mediaType: normalizedType,
-			status,
+		if (input.id != null) assertPositiveInt(input.id);
+		if (input.mediaId != null) assertPositiveInt(input.mediaId, "mediaId");
+		return this.client.run(SaveMediaListEntryDocument, input, options, {
+			idempotent: true,
 		});
 	}
 
-	/**
-	 * Retrieves a media list using the username.
-	 * @param userName - The username of the user whose media list to retrieve.
-	 * @param mediaType - The media type ("ANIME" or "MANGA").
-	 * @param status - Optional media list status filter.
-	 * @returns A promise resolving to the user's media list.
-	 */
-	getMediaListByUsername(
-		userName: string,
-		mediaType: MediaTypeNonEnum,
-		status?: MediaListStatus,
-	): ReturnType<ANILISTSDK["GetMediaListByUserByUsername"]>;
-	getMediaListByUsername<TSelect extends MediaListCollectionSelect>(
-		userName: string,
-		mediaType: MediaTypeNonEnum,
-		status: MediaListStatus | undefined,
-		options: RootSelectionOption<"mediaListCollection", TSelect>,
-	): Promise<{
-		mediaListCollection: SelectedMediaListCollection<TSelect> | null;
-	}>;
-	getMediaListByUsername<TSelect extends MediaListCollectionSelect>(
-		userName: string,
-		mediaType: MediaTypeNonEnum,
-		status?: MediaListStatus,
-		options?: RootSelectionOption<"mediaListCollection", TSelect>,
-	): unknown {
-		assertOptionalStatus(status);
-		const normalizedType = toMediaType(mediaType);
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "mediaListCollection");
-			const document = buildMediaListCollectionByUserDocument(
-				select,
-				"username",
-			);
-			return this.graphQLClient
-				.request<
-					{ MediaListCollection: SelectedMediaListCollection<TSelect> | null },
-					{
-						userName: string;
-						mediaType: ReturnType<typeof toMediaType>;
-						status?: MediaListStatus;
-					}
-				>({
-					document,
-					variables: {
-						userName,
-						mediaType: normalizedType,
-						...(status !== undefined ? { status } : {}),
-					},
-				})
-				.then((raw) => ({ mediaListCollection: raw.MediaListCollection }));
+	/** Makes the same change to several entries. Needs a token. */
+	updateEntries<
+		TSelect extends UpdateMediaListEntriesSelect | undefined = undefined,
+	>(
+		input: UpdateMediaListEntriesInput,
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		if (input.ids.length === 0) {
+			throw new TypeError("updateEntries needs at least one id.");
 		}
-		return this.client.GetMediaListByUserByUsername({
-			userName,
-			mediaType: normalizedType,
-			status,
+		for (const id of input.ids) assertPositiveInt(id, "ids");
+		return this.client.run(UpdateMediaListEntriesDocument, input, options, {
+			idempotent: true,
 		});
 	}
 
-	/**
-	 * Saves (creates or updates) a media list entry. Requires authentication.
-	 * @param variables - The entry fields to save (mediaId required; all others optional).
-	 * @returns A promise resolving to the saved media list entry.
-	 */
-	saveEntry(
-		variables: SaveMediaListEntryInput,
-	): Promise<SaveMediaListEntryMutation>;
-	saveEntry<TSelect extends MediaListSelect>(
-		variables: SaveMediaListEntryInput,
-		options: RootSelectionOption<"mediaList", TSelect>,
-	): Promise<{ mediaList: SelectedMediaList<TSelect> | null }>;
-	saveEntry<TSelect extends MediaListSelect>(
-		variables: SaveMediaListEntryInput,
-		options?: RootSelectionOption<"mediaList", TSelect>,
-	): unknown {
-		if (variables.mediaId == null && variables.id == null) {
-			throw new TypeError("saveEntry requires either mediaId or id.");
-		}
-		if (variables.id != null) assertPositiveInt(variables.id);
-		if (variables.mediaId != null) {
-			assertPositiveInt(variables.mediaId, "mediaId");
-		}
-		const mutationVariables: SaveMediaListEntryMutationVariables = {
-			advancedScores: variables.advancedScores,
-			completedAt: variables.completedAt,
-			customLists: variables.customLists,
-			hiddenFromStatusLists: variables.hiddenFromStatusLists,
-			id: variables.id,
-			mediaId: variables.mediaId,
-			notes: variables.notes,
-			private: variables.private,
-			priority: variables.priority,
-			progress: variables.progress,
-			progressVolumes: variables.progressVolumes,
-			repeat: variables.repeat,
-			score: variables.score,
-			scoreRaw: variables.scoreRaw,
-			startedAt: variables.startedAt,
-			status: variables.status,
-		};
-
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "mediaList");
-			const document = buildSaveMediaListEntryDocument(select);
-			return this.graphQLClient
-				.request<
-					{ SaveMediaListEntry: SelectedMediaList<TSelect> | null },
-					SaveMediaListEntryMutationVariables
-				>({ document, variables: mutationVariables })
-				.then((raw) => ({ mediaList: raw.SaveMediaListEntry }));
-		}
-
-		return this.client.SaveMediaListEntry(mutationVariables);
-	}
-
-	/**
-	 * Deletes a media list entry by its list entry ID. Requires authentication.
-	 * @param id - The ID of the media list entry to delete.
-	 * @returns A promise resolving to the deletion result.
-	 */
-	deleteEntry(id: number): Promise<DeleteMediaListEntryMutation>;
-	deleteEntry<TSelect extends DeletedSelect>(
-		id: number,
-		options: RootSelectionOption<"deleteMediaListEntry", TSelect>,
-	): Promise<{ deleteMediaListEntry: SelectedDeleted<TSelect> | null }>;
-	deleteEntry<TSelect extends DeletedSelect>(
-		id: number,
-		options?: RootSelectionOption<"deleteMediaListEntry", TSelect>,
-	): unknown {
+	/** Deletes an entry by its own id, not the id of its media. Needs a token. */
+	deleteEntry<
+		TSelect extends DeleteMediaListEntrySelect | undefined = undefined,
+	>(id: number, options?: AniListMethodOptions<TSelect>) {
 		assertPositiveInt(id);
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "deleteMediaListEntry");
-			const document = buildDeleteMediaListEntryDocument(select);
-			return this.graphQLClient
-				.request<
-					{ DeleteMediaListEntry: SelectedDeleted<TSelect> | null },
-					{ id: number }
-				>({ document, variables: { id } })
-				.then((raw) => ({ deleteMediaListEntry: raw.DeleteMediaListEntry }));
-		}
-		return this.client.DeleteMediaListEntry({ id });
-	}
-
-	/**
-	 * Updates the same fields on many media list entries at once. Requires authentication.
-	 * @param entries - The entry ids plus the fields to apply to every entry.
-	 * @returns A promise resolving to the updated media list entries.
-	 */
-	updateEntries(
-		entries: UpdateMediaListEntriesInput,
-	): ReturnType<ANILISTSDK["UpdateMediaListEntries"]>;
-	updateEntries<TSelect extends MediaListSelect>(
-		entries: UpdateMediaListEntriesInput,
-		options: RootSelectionOption<"updateMediaListEntries", TSelect>,
-	): Promise<{
-		updateMediaListEntries: Array<SelectedMediaList<TSelect> | null> | null;
-	}>;
-	updateEntries<TSelect extends MediaListSelect>(
-		entries: UpdateMediaListEntriesInput,
-		options?: RootSelectionOption<"updateMediaListEntries", TSelect>,
-	): unknown {
-		if (entries.ids.length === 0) {
-			throw new TypeError("updateEntries requires at least one id.");
-		}
-		for (const entryId of entries.ids) assertPositiveInt(entryId, "ids");
-		const { ids, ...fields } = entries;
-		const mutationVariables: UpdateMediaListEntriesMutationVariables = {
-			advancedScores: fields.advancedScores,
-			completedAt: fields.completedAt,
-			hiddenFromStatusLists: fields.hiddenFromStatusLists,
-			ids,
-			notes: fields.notes,
-			priority: fields.priority,
-			private: fields.private,
-			progress: fields.progress,
-			progressVolumes: fields.progressVolumes,
-			repeat: fields.repeat,
-			score: fields.score,
-			scoreRaw: fields.scoreRaw,
-			startedAt: fields.startedAt,
-			status: fields.status,
-		};
-
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "updateMediaListEntries");
-			const document = buildUpdateMediaListEntriesDocument(select);
-			return this.graphQLClient
-				.request<
-					{
-						UpdateMediaListEntries: Array<SelectedMediaList<TSelect> | null> | null;
-					},
-					UpdateMediaListEntriesMutationVariables
-				>({ document, variables: mutationVariables })
-				.then((raw) => ({
-					updateMediaListEntries: raw.UpdateMediaListEntries,
-				}));
-		}
-
-		return this.client.UpdateMediaListEntries(mutationVariables);
-	}
-
-	/**
-	 * Deletes a custom list. Requires authentication.
-	 * @param customList - The name of the custom list to delete.
-	 * @param type - The media type the list belongs to ("ANIME" or "MANGA").
-	 * @returns A promise resolving to the deletion result.
-	 */
-	deleteCustomList(
-		customList: string,
-		type: MediaTypeNonEnum,
-	): ReturnType<ANILISTSDK["DeleteCustomList"]>;
-	deleteCustomList<TSelect extends DeletedSelect>(
-		customList: string,
-		type: MediaTypeNonEnum,
-		options: RootSelectionOption<"deleteCustomList", TSelect>,
-	): Promise<{ deleteCustomList: SelectedDeleted<TSelect> | null }>;
-	deleteCustomList<TSelect extends DeletedSelect>(
-		customList: string,
-		type: MediaTypeNonEnum,
-		options?: RootSelectionOption<"deleteCustomList", TSelect>,
-	): unknown {
-		const normalizedType = toMediaType(type);
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "deleteCustomList");
-			const document = buildDeleteCustomListDocument(select);
-			return this.graphQLClient
-				.request<
-					{ DeleteCustomList: SelectedDeleted<TSelect> | null },
-					{ customList: string; type: ReturnType<typeof toMediaType> }
-				>({ document, variables: { customList, type: normalizedType } })
-				.then((raw) => ({ deleteCustomList: raw.DeleteCustomList }));
-		}
-		return this.client.DeleteCustomList({
-			customList,
-			type: normalizedType,
+		return this.client.run(DeleteMediaListEntryDocument, { id }, options, {
+			idempotent: true,
 		});
+	}
+
+	/** Deletes a custom list. Needs a token. */
+	deleteCustomList<
+		TSelect extends DeleteCustomListSelect | undefined = undefined,
+	>(
+		customList: string,
+		type: MediaType,
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		return this.client.run(
+			DeleteCustomListDocument,
+			{ customList, type },
+			options,
+			{ idempotent: true },
+		);
 	}
 }

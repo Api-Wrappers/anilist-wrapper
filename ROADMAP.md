@@ -25,18 +25,11 @@ contribute to.
 
 ## Planned Improvements
 
-- Expand API reference coverage for media list mutations and authenticated
-  workflows.
 - Add more examples for dashboards, importers, and recommendation apps.
-- Review service method naming for consistency while avoiding breaking changes.
-- Add focused tests around request construction and service method variables.
-- Improve generated type maintenance notes when codegen or AniList schema
-  behavior changes.
 
 ## Good First Contributions
 
-Start with [docs/contributing-ideas.md](docs/contributing-ideas.md) for
-beginner-friendly issues. Documentation fixes, example improvements, small test
+Documentation fixes, example improvements, small test
 coverage additions, and API reference clarifications are especially welcome.
 
 ## Not Planned

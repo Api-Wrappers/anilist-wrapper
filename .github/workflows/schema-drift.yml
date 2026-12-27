@@ -46,5 +46,9 @@ jobs:
           branch: chore/schema-drift
           delete-branch: true
 
-      - name: Validate selected documents against the live schema
+      - name: Check every operation against AniList's schema
         run: bun run test:documents
+
+      - name: Read public data from AniList
+        if: success() || failure()
+        run: bun run test:live

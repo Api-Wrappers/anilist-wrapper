@@ -1,0 +1,41 @@
+query CharactersBirthdayToday($page: Int, $perPage: Int) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+    }
+    characters(isBirthday: true) {
+      ...CharacterFragment
+    }
+  }
+}
+
+query GetCharacterById($id: Int!) {
+  Character(id: $id) {
+    ...CharacterFragment
+    isFavourite
+    favourites
+    media {
+      nodes {
+        id
+        title {
+          romaji
+          english
+          native
+          userPreferred
+        }
+        type
+      }
+    }
+  }
+}
+
+mutation ToggleFavoriteCharacter($charID: Int!) {
+  ToggleFavourite(characterId: $charID) {
+    characters(page: 1, perPage: 25) {
+      nodes {
+        id
+      }
+    }
+  }
+}

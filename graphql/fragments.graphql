@@ -1,0 +1,716 @@
+fragment AiringScheduleFragment on AiringSchedule {
+  id
+  airingAt
+  timeUntilAiring
+  episode
+  mediaId
+}
+
+fragment CharacterBasicFragment on Character {
+  id
+  name {
+    ...CharacterNameFragment
+  }
+  image {
+    ...CharacterImageFragment
+  }
+  description
+  gender
+  dateOfBirth {
+    ...DateFragment
+  }
+  age
+  bloodType
+  isFavourite
+  isFavouriteBlocked
+  favourites
+  siteUrl
+}
+
+fragment CharacterFragment on Character {
+  ...CharacterBasicFragment
+}
+
+fragment CharacterImageFragment on CharacterImage {
+  large
+  medium
+}
+
+fragment CharacterNameFragment on CharacterName {
+  alternative
+  alternativeSpoiler
+  first
+  full
+  last
+  middle
+  native
+  userPreferred
+}
+
+fragment CoverImageFragment on MediaCoverImage {
+  large
+  medium
+  extraLarge
+  color
+}
+
+fragment DateFragment on FuzzyDate {
+  year
+  month
+  day
+}
+
+fragment MediaBasicFragment on Media {
+  ...MediaCoreFragment
+  tags {
+    ...MediaTagBasicFragment
+  }
+  externalLinks {
+    ...MediaExternalLinkBasicFragment
+  }
+}
+
+fragment MediaCoreFragment on Media {
+  id
+  idMal
+  title {
+    ...TitleFragment
+  }
+  coverImage {
+    ...CoverImageFragment
+  }
+  bannerImage
+  description
+  format
+  status
+  type
+  episodes
+  chapters
+  volumes
+  duration
+  genres
+  averageScore
+  meanScore
+  popularity
+  favourites
+  trending
+  source
+  countryOfOrigin
+  isAdult
+  isLicensed
+  isLocked
+  isFavourite
+  isFavouriteBlocked
+  hashtag
+  synonyms
+  startDate {
+    ...DateFragment
+  }
+  endDate {
+    ...DateFragment
+  }
+  season
+  seasonYear
+  siteUrl
+  updatedAt
+  autoCreateForumThread
+  isRecommendationBlocked
+  isReviewBlocked
+  modNotes
+}
+
+fragment MediaDetailedFragment on Media {
+  ...MediaCoreFragment
+  tags {
+    ...MediaTagFragment
+  }
+  rankings {
+    ...MediaRankFragment
+  }
+  externalLinks {
+    ...MediaExternalLinkFragment
+  }
+  stats {
+    ...MediaStatsFragment
+  }
+  trailer {
+    ...MediaTrailerFragment
+  }
+  reviews(page: 1, perPage: 1) {
+    pageInfo {
+      total
+    }
+  }
+  recommendations(page: 1, perPage: 1) {
+    pageInfo {
+      total
+    }
+  }
+}
+
+fragment MediaExternalLinkBasicFragment on MediaExternalLink {
+  id
+  url
+  site
+  siteId
+  type
+}
+
+fragment MediaExternalLinkFragment on MediaExternalLink {
+  id
+  url
+  site
+  siteId
+  type
+  language
+  color
+  icon
+  notes
+  isDisabled
+}
+
+fragment MediaFragment on Media {
+  ...MediaBasicFragment
+  nextAiringEpisode {
+    id
+    airingAt
+    timeUntilAiring
+    episode
+    mediaId
+  }
+}
+
+fragment MediaListFragment on MediaList {
+  id
+  mediaId
+  userId
+  status
+  score
+  progress
+  progressVolumes
+  repeat
+  priority
+  private
+  notes
+  hiddenFromStatusLists
+  customLists
+  advancedScores
+  startedAt {
+    ...DateFragment
+  }
+  completedAt {
+    ...DateFragment
+  }
+  updatedAt
+  createdAt
+  media {
+    ...MediaCoreFragment
+  }
+}
+
+fragment MediaRankFragment on MediaRank {
+  id
+  rank
+  type
+  format
+  year
+  season
+  allTime
+  context
+}
+
+fragment MediaStatsFragment on MediaStats {
+  scoreDistribution {
+    ...ScoreDistributionFragment
+  }
+  statusDistribution {
+    ...StatusDistributionFragment
+  }
+  airingProgression {
+    episode
+    score
+    watching
+  }
+}
+
+fragment MediaTagBasicFragment on MediaTag {
+  id
+  name
+  description
+  category
+  rank
+}
+
+fragment MediaTagFragment on MediaTag {
+  id
+  name
+  description
+  category
+  rank
+  isGeneralSpoiler
+  isMediaSpoiler
+  isAdult
+  userId
+}
+
+fragment MediaTrailerFragment on MediaTrailer {
+  id
+  site
+  thumbnail
+}
+
+fragment RecommendationFragment on Recommendation {
+  id
+  rating
+  userRating
+  user {
+    id
+    name
+  }
+  media {
+    id
+    title {
+      userPreferred
+    }
+  }
+  mediaRecommendation {
+    id
+    title {
+      userPreferred
+    }
+  }
+}
+
+fragment ReviewFragment on Review {
+  id
+  userId
+  mediaId
+  mediaType
+  summary
+  body
+  rating
+  ratingAmount
+  score
+  private
+  siteUrl
+  createdAt
+  updatedAt
+  userRating
+  user {
+    id
+    name
+  }
+  media {
+    id
+    title {
+      userPreferred
+    }
+  }
+}
+
+fragment ScoreDistributionFragment on ScoreDistribution {
+  score
+  amount
+}
+
+fragment StaffBasicFragment on Staff {
+  id
+  name {
+    ...StaffNameFragment
+  }
+  image {
+    ...StaffImageFragment
+  }
+  description
+  primaryOccupations
+  gender
+  bloodType
+  homeTown
+  languageV2
+  yearsActive
+  favourites
+  isFavourite
+  isFavouriteBlocked
+  dateOfBirth {
+    ...DateFragment
+  }
+  dateOfDeath {
+    ...DateFragment
+  }
+  age
+  siteUrl
+}
+
+fragment StaffFragment on Staff {
+  ...StaffBasicFragment
+}
+
+fragment StaffImageFragment on StaffImage {
+  large
+  medium
+}
+
+fragment StaffNameFragment on StaffName {
+  full
+  native
+  first
+  middle
+  last
+  userPreferred
+}
+
+fragment StatusDistributionFragment on StatusDistribution {
+  status
+  amount
+}
+
+fragment StudioFragment on Studio {
+  ...StudioNodeFragment
+  media {
+    pageInfo {
+      total
+      perPage
+      currentPage
+      lastPage
+      hasNextPage
+    }
+  }
+}
+
+fragment StudioNodeFragment on Studio {
+  id
+  name
+  isAnimationStudio
+  favourites
+  isFavourite
+  siteUrl
+}
+
+fragment TitleFragment on MediaTitle {
+  romaji
+  english
+  native
+  userPreferred
+}
+
+fragment UserAvatarFragment on UserAvatar {
+  large
+  medium
+}
+
+fragment UserBasicFragment on User {
+  id
+  name
+  avatar {
+    ...UserAvatarFragment
+  }
+  about
+  bannerImage
+  donatorTier
+  donatorBadge
+  isFollowing
+  isFollower
+  isBlocked
+  createdAt
+  updatedAt
+  unreadNotificationCount
+  bans
+  moderatorRoles
+  moderatorStatus
+  options {
+    ...UserOptionsFragment
+  }
+  mediaListOptions {
+    ...UserMediaListOptionsFragment
+  }
+  favourites {
+    ...UserFavouritesFragment
+  }
+  statistics {
+    ...UserStatisticsFragment
+  }
+  siteUrl
+  stats {
+    watchedTime
+    chaptersRead
+  }
+  previousNames {
+    name
+    createdAt
+    updatedAt
+  }
+}
+
+fragment UserFavouritesFragment on Favourites {
+  anime {
+    nodes {
+      id
+      title {
+        romaji
+      }
+    }
+  }
+  manga {
+    nodes {
+      id
+      title {
+        romaji
+      }
+    }
+  }
+  characters {
+    nodes {
+      id
+      name {
+        full
+      }
+    }
+  }
+  staff {
+    nodes {
+      id
+      name {
+        full
+      }
+    }
+  }
+  studios {
+    nodes {
+      id
+      name
+    }
+  }
+}
+
+fragment UserFragment on User {
+  ...UserBasicFragment
+}
+
+fragment UserMediaListOptionsFragment on MediaListOptions {
+  scoreFormat
+  rowOrder
+  useLegacyLists
+  animeList {
+    sectionOrder
+    splitCompletedSectionByFormat
+    customLists
+    advancedScoring
+    advancedScoringEnabled
+  }
+  mangaList {
+    sectionOrder
+    splitCompletedSectionByFormat
+    customLists
+    advancedScoring
+    advancedScoringEnabled
+  }
+  sharedTheme
+  sharedThemeEnabled
+}
+
+fragment UserOptionsFragment on UserOptions {
+  titleLanguage
+  displayAdultContent
+  airingNotifications
+  profileColor
+  notificationOptions {
+    type
+    enabled
+  }
+  timezone
+  activityMergeTime
+  staffNameLanguage
+  restrictMessagesToFollowing
+  disabledListActivity {
+    disabled
+    type
+  }
+}
+
+fragment UserStatisticsFragment on UserStatisticTypes {
+  anime {
+    count
+    meanScore
+    standardDeviation
+    minutesWatched
+    episodesWatched
+    chaptersRead
+    volumesRead
+    scores {
+      score
+      count
+      meanScore
+      minutesWatched
+    }
+    lengths {
+      length
+      count
+      meanScore
+      minutesWatched
+    }
+    formats {
+      format
+      count
+      meanScore
+      minutesWatched
+    }
+    statuses {
+      status
+      count
+      meanScore
+      minutesWatched
+    }
+    releaseYears {
+      releaseYear
+      count
+      meanScore
+      minutesWatched
+    }
+    startYears {
+      startYear
+      count
+      meanScore
+      minutesWatched
+    }
+    genres {
+      genre
+      count
+      meanScore
+      minutesWatched
+    }
+    tags {
+      tag {
+        name
+      }
+      count
+      meanScore
+      minutesWatched
+    }
+    countries {
+      country
+      count
+      meanScore
+      minutesWatched
+    }
+    voiceActors {
+      count
+      meanScore
+      minutesWatched
+      voiceActor {
+        id
+        name {
+          full
+        }
+      }
+      characterIds
+      mediaIds
+    }
+    staff {
+      count
+      meanScore
+      minutesWatched
+      staff {
+        id
+        name {
+          full
+        }
+      }
+      mediaIds
+    }
+    studios {
+      count
+      meanScore
+      minutesWatched
+      studio {
+        id
+        name
+      }
+      mediaIds
+    }
+  }
+  manga {
+    count
+    meanScore
+    standardDeviation
+    chaptersRead
+    volumesRead
+    scores {
+      score
+      count
+      meanScore
+      chaptersRead
+    }
+    lengths {
+      length
+      count
+      meanScore
+      chaptersRead
+    }
+    formats {
+      format
+      count
+      meanScore
+      chaptersRead
+    }
+    statuses {
+      status
+      count
+      meanScore
+      chaptersRead
+    }
+    releaseYears {
+      releaseYear
+      count
+      meanScore
+      chaptersRead
+    }
+    startYears {
+      startYear
+      count
+      meanScore
+      chaptersRead
+    }
+    genres {
+      genre
+      count
+      meanScore
+      chaptersRead
+    }
+    tags {
+      tag {
+        name
+      }
+      count
+      meanScore
+      chaptersRead
+    }
+    countries {
+      country
+      count
+      meanScore
+      chaptersRead
+    }
+    staff {
+      count
+      meanScore
+      chaptersRead
+      staff {
+        id
+        name {
+          full
+        }
+      }
+      mediaIds
+    }
+    studios {
+      count
+      meanScore
+      chaptersRead
+      studio {
+        id
+        name
+      }
+      mediaIds
+    }
+  }
+}

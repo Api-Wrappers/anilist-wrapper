@@ -1,625 +1,263 @@
-import type { ANILISTSDK, MediaTypeNonEnum } from "../@types";
-import type { Page } from "../__generated__/anilist-schema";
+import {
+	DeleteReviewDocument,
+	type DeleteReviewSelect,
+	GetAiringScheduleDocument,
+	type GetAiringScheduleSelect,
+	GetAiringSchedulesByMediaDocument,
+	type GetAiringSchedulesByMediaSelect,
+	GetGenresDocument,
+	GetMediaByIdDocument,
+	type GetMediaByIdSelect,
+	GetMediaByIdsDocument,
+	type GetMediaByIdsQuery,
+	GetMediaListByUserByUsernameDocument,
+	type GetMediaListByUserByUsernameSelect,
+	GetMediaListByUserDocument,
+	type GetMediaListByUserSelect,
+	GetMediaReviewsDocument,
+	type GetMediaReviewsSelect,
+	GetMediaTagsDocument,
+	type GetMediaTagsSelect,
+	GetRecommendationsPageDocument,
+	type GetRecommendationsPageSelect,
+	RateReviewDocument,
+	type RateReviewSelect,
+	SaveRecommendationDocument,
+	type SaveRecommendationSelect,
+	SaveReviewDocument,
+	type SaveReviewMutationVariables,
+	type SaveReviewSelect,
+} from "../__generated__/anilist-operations";
 import type {
-	GraphQLClient,
+	Media,
 	MediaListStatus,
+	MediaType,
 	RecommendationRating,
 	ReviewRating,
-	SaveReviewMutationVariables,
-} from "../__generated__/anilist-sdk";
-import {
-	buildAiringScheduleByIdDocument,
-	buildAiringSchedulePageDocument,
-	buildDeleteReviewDocument,
-	buildMediaByIdDocument,
-	buildMediaListCollectionByUserDocument,
-	buildMediaTagCollectionDocument,
-	buildRateReviewDocument,
-	buildRecommendationPageDocument,
-	buildReviewPageDocument,
-	buildSaveRecommendationDocument,
-	buildSaveReviewDocument,
-} from "../selections/builder";
-import type { RootSelectionOption } from "../selections/options";
-import {
-	hasSelection,
-	resolvePageSelection,
-	resolveSelection,
-} from "../selections/options";
+} from "../__generated__/anilist-schema";
+import type { MediaSelect } from "../__generated__/anilist-selects";
+import type { AniListConnection } from "../client/AniListConnection";
 import type {
-	AiringSchedulePageSelect,
-	AiringScheduleSelect,
-	DeletedSelect,
-	MediaListCollectionSelect,
-	MediaSelect,
-	MediaTagSelect,
-	RecommendationPageSelect,
-	RecommendationSelect,
-	ReviewPageSelect,
-	ReviewSelect,
-	SelectedAiringSchedule,
-	SelectedAiringSchedulePage,
-	SelectedDeleted,
-	SelectedFields,
-	SelectedMedia,
-	SelectedMediaListCollection,
-	SelectedMediaTag,
-	SelectedRecommendation,
-	SelectedRecommendationPage,
-	SelectedReview,
-	SelectedReviewPage,
-} from "../selections/types";
-import { toMediaType } from "./mediaType";
+	AniListMethodOptions,
+	AniListRequestOptions,
+} from "../client/config";
+import type { SelectedFields } from "../select/types";
 import {
-	assertOptionalStatus,
+	ANILIST_MAX_PER_PAGE,
 	assertPositiveInt,
-	normalizePerPage,
-} from "./validation";
+	pageVariables,
+} from "../utils/assert";
 
-/**
- * Fields accepted by {@link MediaService.saveReview}. Provide `id` to update
- * an existing review or `mediaId` to create one.
- */
-export type SaveReviewInput = {
-	id?: number | null;
-	mediaId?: number | null;
-	body?: string | null;
-	summary?: string | null;
-	score?: number | null;
-	private?: boolean | null;
-};
+export type SaveReviewInput = SaveReviewMutationVariables;
 
-/**
- * Service class responsible for interacting with the AniList API to retrieve media details.
- */
+/** What {@link MediaService.getMany} finds. Always includes the `id`. */
+export type ManyMedia<TSelect> = [TSelect] extends [never]
+	? NonNullable<
+			NonNullable<NonNullable<GetMediaByIdsQuery["Page"]>["media"]>[number]
+		>
+	: SelectedFields<Media, TSelect & { id: true }>;
+
+/** Reviews, recommendations, airing times, and lookups of anime or manga. */
 export class MediaService {
-	private client: ANILISTSDK;
-	private graphQLClient: GraphQLClient | undefined;
+	constructor(private readonly client: AniListConnection) {}
 
-	/**
-	 * Creates an instance of the MediaService.
-	 * @param client - The AniList SDK client instance used to communicate with the AniList API.
-	 * @param graphQLClient - Optional low-level GraphQL client for selected queries.
-	 */
-	constructor(client: ANILISTSDK, graphQLClient?: GraphQLClient) {
-		this.client = client;
-		this.graphQLClient = graphQLClient;
-	}
-
-	/**
-	 * Fetches media details by its unique ID.
-	 * When `options.select` is provided, only the selected fields are returned.
-	 * @param id - The unique identifier for the media (e.g., an Anime or Manga).
-	 */
-	getMediaById(id: number): ReturnType<ANILISTSDK["GetMediaById"]>;
-	getMediaById<TSelect extends MediaSelect>(
+	/** Gets one anime or manga. */
+	getMediaById<TSelect extends GetMediaByIdSelect | undefined = undefined>(
 		id: number,
-		options: RootSelectionOption<"media", TSelect>,
-	): Promise<{ media: SelectedMedia<TSelect> | null }>;
-	getMediaById<TSelect extends MediaSelect>(
-		id: number,
-		options?: RootSelectionOption<"media", TSelect>,
-	): unknown {
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(id);
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "media");
-			const document = buildMediaByIdDocument(select);
-			return this.graphQLClient
-				.request<{ Media: SelectedMedia<TSelect> | null }, { id: number }>({
-					document,
-					variables: { id },
-				})
-				.then((raw) => ({ media: raw.Media }));
-		}
-		return this.client.GetMediaById({ id });
+		return this.client.run(GetMediaByIdDocument, { id }, options);
 	}
 
 	/**
-	 * Retrieves a user's media list based on the media type (Anime or Manga).
-	 * @param userId - The unique ID of the user whose media list is being requested.
-	 * @param mediaType - The type of media list to fetch: either "ANIME" or "MANGA".
-	 * @param status - Optional media list status filter.
-	 * @returns A promise that resolves with the user's media list.
+	 * Gets any number of anime and manga, in the order of `ids`. Ids AniList
+	 * doesn't know are left out. Sends one request per 50 ids.
 	 */
-	getMediaList(
-		userId: number,
-		mediaType: MediaTypeNonEnum,
-		status?: MediaListStatus,
-	): ReturnType<ANILISTSDK["GetMediaListByUser"]>;
-	getMediaList<TSelect extends MediaListCollectionSelect>(
-		userId: number,
-		mediaType: MediaTypeNonEnum,
-		status: MediaListStatus | undefined,
-		options: RootSelectionOption<"mediaListCollection", TSelect>,
-	): Promise<{
-		mediaListCollection: SelectedMediaListCollection<TSelect> | null;
-	}>;
-	getMediaList<TSelect extends MediaListCollectionSelect>(
-		userId: number,
-		mediaType: MediaTypeNonEnum,
-		status?: MediaListStatus,
-		options?: RootSelectionOption<"mediaListCollection", TSelect>,
-	): unknown {
-		assertOptionalStatus(status);
-		assertPositiveInt(userId, "userId");
-		const normalizedType = toMediaType(mediaType);
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "mediaListCollection");
-			const document = buildMediaListCollectionByUserDocument(select, "id");
-			return this.graphQLClient
-				.request<
-					{ MediaListCollection: SelectedMediaListCollection<TSelect> | null },
-					{
-						userId: number;
-						mediaType: ReturnType<typeof toMediaType>;
-						status?: MediaListStatus;
-					}
-				>({
-					document,
-					variables: {
-						userId,
-						mediaType: normalizedType,
-						...(status !== undefined ? { status } : {}),
-					},
+	async getMany<TSelect extends MediaSelect = never>(
+		ids: readonly number[],
+		{ select, ...options }: AniListMethodOptions<TSelect> = {},
+	): Promise<ManyMedia<TSelect>[]> {
+		for (const id of ids) assertPositiveInt(id, "ids");
+		type Found = ManyMedia<TSelect> & { id: number };
+		const document = select
+			? GetMediaByIdsDocument.select({
+					Page: { media: { ...select, id: true } },
 				})
-				.then((raw) => ({ mediaListCollection: raw.MediaListCollection }));
-		}
-		return this.client.GetMediaListByUser({
-			mediaType: normalizedType,
-			status,
-			userId,
-		});
-	}
-
-	/**
-	 * Retrieves a user's media list by their username, filtered by media type (Anime or Manga).
-	 * @param userName - The username of the user whose media list is being requested.
-	 * @param mediaType - The type of media list to fetch: either "ANIME" or "MANGA".
-	 * @param status - Optional media list status filter.
-	 * @returns A promise that resolves with the user's media list.
-	 */
-	getMediaListByUsername(
-		userName: string,
-		mediaType: MediaTypeNonEnum,
-		status?: MediaListStatus,
-	): ReturnType<ANILISTSDK["GetMediaListByUserByUsername"]>;
-	getMediaListByUsername<TSelect extends MediaListCollectionSelect>(
-		userName: string,
-		mediaType: MediaTypeNonEnum,
-		status: MediaListStatus | undefined,
-		options: RootSelectionOption<"mediaListCollection", TSelect>,
-	): Promise<{
-		mediaListCollection: SelectedMediaListCollection<TSelect> | null;
-	}>;
-	getMediaListByUsername<TSelect extends MediaListCollectionSelect>(
-		userName: string,
-		mediaType: MediaTypeNonEnum,
-		status?: MediaListStatus,
-		options?: RootSelectionOption<"mediaListCollection", TSelect>,
-	): unknown {
-		assertOptionalStatus(status);
-		const normalizedType = toMediaType(mediaType);
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "mediaListCollection");
-			const document = buildMediaListCollectionByUserDocument(
-				select,
-				"username",
+			: GetMediaByIdsDocument;
+		const found = new Map<number, Found>();
+		const unique = [...new Set(ids)];
+		for (let start = 0; start < unique.length; start += ANILIST_MAX_PER_PAGE) {
+			const { Page } = await this.client.request<{
+				Page: { media: Array<Found | null> | null } | null;
+			}>(
+				String(document),
+				{
+					ids: unique.slice(start, start + ANILIST_MAX_PER_PAGE),
+					page: 1,
+					perPage: ANILIST_MAX_PER_PAGE,
+				},
+				options,
 			);
-			return this.graphQLClient
-				.request<
-					{ MediaListCollection: SelectedMediaListCollection<TSelect> | null },
-					{
-						userName: string;
-						mediaType: ReturnType<typeof toMediaType>;
-						status?: MediaListStatus;
-					}
-				>({
-					document,
-					variables: {
-						userName,
-						mediaType: normalizedType,
-						...(status !== undefined ? { status } : {}),
-					},
-				})
-				.then((raw) => ({ mediaListCollection: raw.MediaListCollection }));
+			for (const media of Page?.media ?? []) {
+				if (media) found.set(media.id, media);
+			}
 		}
-		return this.client.GetMediaListByUserByUsername({
-			mediaType: normalizedType,
-			status,
-			userName,
-		});
+		return unique.flatMap((id) => found.get(id) ?? []);
 	}
 
-	/**
-	 * Retrieves the full list of AniList genres.
-	 * @returns A promise resolving to the genre names.
-	 */
-	getGenres(): ReturnType<ANILISTSDK["GetGenres"]> {
-		return this.client.GetGenres();
+	/** Gets a user's anime or manga lists, all of them unless there is a `status`. */
+	getMediaList<
+		TSelect extends GetMediaListByUserSelect | undefined = undefined,
+	>(
+		userId: number,
+		mediaType: MediaType,
+		status?: MediaListStatus,
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		assertPositiveInt(userId, "userId");
+		return this.client.run(
+			GetMediaListByUserDocument,
+			{ userId, mediaType, status },
+			options,
+		);
 	}
 
-	/**
-	 * Retrieves the AniList media tag collection.
-	 * When `options.select` is provided, only the selected fields are returned.
-	 * @param status - Optional tag status filter.
-	 */
-	getMediaTags(status?: number): ReturnType<ANILISTSDK["GetMediaTags"]>;
-	getMediaTags<TSelect extends MediaTagSelect>(
-		status: number | undefined,
-		options: RootSelectionOption<"mediaTagCollection", TSelect>,
-	): Promise<{
-		mediaTagCollection: Array<SelectedMediaTag<TSelect> | null> | null;
-	}>;
-	getMediaTags<TSelect extends MediaTagSelect>(
+	/** Gets a user's anime or manga lists, all of them unless there is a `status`. */
+	getMediaListByUsername<
+		TSelect extends GetMediaListByUserByUsernameSelect | undefined = undefined,
+	>(
+		userName: string,
+		mediaType: MediaType,
+		status?: MediaListStatus,
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		return this.client.run(
+			GetMediaListByUserByUsernameDocument,
+			{ userName, mediaType, status },
+			options,
+		);
+	}
+
+	/** Gets the name of every genre. */
+	getGenres(options?: AniListRequestOptions) {
+		return this.client.run(GetGenresDocument, {}, options);
+	}
+
+	/** Gets every tag. */
+	getMediaTags<TSelect extends GetMediaTagsSelect | undefined = undefined>(
 		status?: number,
-		options?: RootSelectionOption<"mediaTagCollection", TSelect>,
-	): unknown {
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "mediaTagCollection");
-			const document = buildMediaTagCollectionDocument(select);
-			return this.graphQLClient
-				.request<
-					{
-						MediaTagCollection: Array<SelectedMediaTag<TSelect> | null> | null;
-					},
-					{ status?: number }
-				>({ document, variables: { status } })
-				.then((raw) => ({ mediaTagCollection: raw.MediaTagCollection }));
-		}
-		return this.client.GetMediaTags({ status });
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		return this.client.run(GetMediaTagsDocument, { status }, options);
 	}
 
-	/**
-	 * Retrieves an airing schedule entry by its unique ID.
-	 * When `options.select` is provided, only the selected fields are returned.
-	 * @param id - The unique ID of the airing schedule entry.
-	 */
-	getAiringSchedule(id: number): ReturnType<ANILISTSDK["GetAiringSchedule"]>;
-	getAiringSchedule<TSelect extends AiringScheduleSelect>(
-		id: number,
-		options: RootSelectionOption<"airingSchedule", TSelect>,
-	): Promise<{ airingSchedule: SelectedAiringSchedule<TSelect> | null }>;
-	getAiringSchedule<TSelect extends AiringScheduleSelect>(
-		id: number,
-		options?: RootSelectionOption<"airingSchedule", TSelect>,
-	): unknown {
+	/** Gets when one episode airs, by the id of its schedule. */
+	getAiringSchedule<
+		TSelect extends GetAiringScheduleSelect | undefined = undefined,
+	>(id: number, options?: AniListMethodOptions<TSelect>) {
 		assertPositiveInt(id);
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "airingSchedule");
-			const document = buildAiringScheduleByIdDocument(select);
-			return this.graphQLClient
-				.request<
-					{ AiringSchedule: SelectedAiringSchedule<TSelect> | null },
-					{ id: number }
-				>({ document, variables: { id } })
-				.then((raw) => ({ airingSchedule: raw.AiringSchedule }));
-		}
-		return this.client.GetAiringSchedule({ id });
+		return this.client.run(GetAiringScheduleDocument, { id }, options);
 	}
 
-	private selectedPage<TSelect>(
-		document: string,
-		variables: Record<string, unknown>,
-	): Promise<{ page: SelectedFields<Page, TSelect> | null }> {
-		if (!this.graphQLClient) {
-			throw new Error("graphQLClient is required for selected queries.");
-		}
-		return this.graphQLClient
-			.request<
-				{ Page: SelectedFields<Page, TSelect> | null },
-				Record<string, unknown>
-			>({ document, variables })
-			.then((raw) => ({ page: raw.Page }));
-	}
-
-	/**
-	 * Retrieves the airing schedule for a media entry.
-	 * When `options.select` is provided, only the selected fields are returned.
-	 * @param mediaId - The ID of the media whose schedule should be fetched.
-	 * @param page - Optional page number. Defaults to 1.
-	 * @param perPage - Optional number of entries per page. Defaults to 25.
-	 */
-	getAiringSchedulesByMedia(
-		mediaId: number,
-		page?: number,
-		perPage?: number,
-	): ReturnType<ANILISTSDK["GetAiringSchedulesByMedia"]>;
-	getAiringSchedulesByMedia<TSelect extends AiringSchedulePageSelect>(
-		mediaId: number,
-		page: number,
-		perPage: number,
-		options: { select: { page: TSelect } },
-	): Promise<{ page: SelectedAiringSchedulePage<TSelect> | null }>;
-	getAiringSchedulesByMedia<TSelect extends AiringSchedulePageSelect>(
+	/** Gets when the episodes of an anime air. */
+	getAiringSchedulesByMedia<
+		TSelect extends GetAiringSchedulesByMediaSelect | undefined = undefined,
+	>(
 		mediaId: number,
 		page = 1,
 		perPage = 25,
-		options?: { select: { page: TSelect } },
-	):
-		| ReturnType<ANILISTSDK["GetAiringSchedulesByMedia"]>
-		| Promise<{ page: SelectedAiringSchedulePage<TSelect> | null }> {
-		const limit = normalizePerPage(perPage, 25);
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(mediaId, "mediaId");
-		if (options?.select !== undefined) {
-			const document = buildAiringSchedulePageDocument(
-				"SelectedAiringSchedulesByMedia",
-				"($mediaId: Int, $page: Int, $perPage: Int)",
-				["mediaId: $mediaId"],
-				resolvePageSelection<TSelect>(options.select, "airingSchedules"),
-			);
-			return this.selectedPage<TSelect>(document, {
-				mediaId,
-				page,
-				perPage: limit,
-			});
-		}
-		return this.client.GetAiringSchedulesByMedia({
-			mediaId,
-			page,
-			perPage: limit,
-		});
+		return this.client.run(
+			GetAiringSchedulesByMediaDocument,
+			{ mediaId, ...pageVariables(page, perPage) },
+			options,
+		);
 	}
 
-	/**
-	 * Retrieves reviews for a media entry.
-	 * When `options.select` is provided, only the selected fields are returned.
-	 * @param mediaId - The ID of the media whose reviews should be fetched.
-	 * @param page - Optional page number. Defaults to 1.
-	 * @param perPage - Optional number of reviews per page. Defaults to 10.
-	 */
-	getReviews(
-		mediaId: number,
-		page?: number,
-		perPage?: number,
-	): ReturnType<ANILISTSDK["GetMediaReviews"]>;
-	getReviews<TSelect extends ReviewPageSelect>(
-		mediaId: number,
-		page: number,
-		perPage: number,
-		options: { select: { page: TSelect } },
-	): Promise<{ page: SelectedReviewPage<TSelect> | null }>;
-	getReviews<TSelect extends ReviewPageSelect>(
+	/** Gets the reviews of an anime or manga. */
+	getReviews<TSelect extends GetMediaReviewsSelect | undefined = undefined>(
 		mediaId: number,
 		page = 1,
 		perPage = 10,
-		options?: { select: { page: TSelect } },
-	):
-		| ReturnType<ANILISTSDK["GetMediaReviews"]>
-		| Promise<{ page: SelectedFields<Page, TSelect> | null }> {
-		const limit = normalizePerPage(perPage, 10);
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(mediaId, "mediaId");
-		if (options?.select !== undefined) {
-			const document = buildReviewPageDocument(
-				"SelectedMediaReviews",
-				"($mediaId: Int, $page: Int, $perPage: Int)",
-				["mediaId: $mediaId"],
-				resolvePageSelection<TSelect>(options.select, "reviews"),
-			);
-			return this.selectedPage<TSelect>(document, {
-				mediaId,
-				page,
-				perPage: limit,
-			});
-		}
-		return this.client.GetMediaReviews({ mediaId, page, perPage: limit });
+		return this.client.run(
+			GetMediaReviewsDocument,
+			{ mediaId, ...pageVariables(page, perPage) },
+			options,
+		);
 	}
 
-	/**
-	 * Retrieves recommendations for a media entry.
-	 * When `options.select` is provided, only the selected fields are returned.
-	 * @param mediaId - The ID of the media whose recommendations should be fetched.
-	 * @param page - Optional page number. Defaults to 1.
-	 * @param perPage - Optional number of recommendations per page. Defaults to 10.
-	 */
-	getRecommendationsPage(
-		mediaId: number,
-		page?: number,
-		perPage?: number,
-	): ReturnType<ANILISTSDK["GetRecommendationsPage"]>;
-	getRecommendationsPage<TSelect extends RecommendationPageSelect>(
-		mediaId: number,
-		page: number,
-		perPage: number,
-		options: { select: { page: TSelect } },
-	): Promise<{ page: SelectedRecommendationPage<TSelect> | null }>;
-	getRecommendationsPage<TSelect extends RecommendationPageSelect>(
+	/** Gets the recommendations of an anime or manga, a page at a time. */
+	getRecommendationsPage<
+		TSelect extends GetRecommendationsPageSelect | undefined = undefined,
+	>(
 		mediaId: number,
 		page = 1,
 		perPage = 10,
-		options?: { select: { page: TSelect } },
-	):
-		| ReturnType<ANILISTSDK["GetRecommendationsPage"]>
-		| Promise<{ page: SelectedFields<Page, TSelect> | null }> {
-		const limit = normalizePerPage(perPage, 10);
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(mediaId, "mediaId");
-		if (options?.select !== undefined) {
-			const document = buildRecommendationPageDocument(
-				"SelectedRecommendationsPage",
-				"($mediaId: Int, $page: Int, $perPage: Int)",
-				["mediaId: $mediaId"],
-				resolvePageSelection<TSelect>(options.select, "recommendations"),
-			);
-			return this.selectedPage<TSelect>(document, {
-				mediaId,
-				page,
-				perPage: limit,
-			});
-		}
-		return this.client.GetRecommendationsPage({
-			mediaId,
-			page,
-			perPage: limit,
-		});
+		return this.client.run(
+			GetRecommendationsPageDocument,
+			{ mediaId, ...pageVariables(page, perPage) },
+			options,
+		);
 	}
 
-	/**
-	 * Saves a recommendation rating. Requires authentication.
-	 * @param mediaId - The media the recommendation belongs to.
-	 * @param mediaRecommendationId - The recommended media.
-	 * @param rating - Optional rating (`RecommendationRating`).
-	 */
-	saveRecommendation(
+	/** Rates how well one title fits people who liked another. Needs a token. */
+	saveRecommendation<
+		TSelect extends SaveRecommendationSelect | undefined = undefined,
+	>(
 		mediaId: number,
 		mediaRecommendationId: number,
-		rating?: RecommendationRating,
-	): ReturnType<ANILISTSDK["SaveRecommendation"]>;
-	saveRecommendation<TSelect extends RecommendationSelect>(
-		mediaId: number,
-		mediaRecommendationId: number,
-		rating: RecommendationRating | undefined,
-		options: RootSelectionOption<"recommendation", TSelect>,
-	): Promise<{ recommendation: SelectedRecommendation<TSelect> | null }>;
-	saveRecommendation<TSelect extends RecommendationSelect>(
-		mediaId: number,
-		mediaRecommendationId: number,
-		rating?: RecommendationRating,
-		options?: RootSelectionOption<"recommendation", TSelect>,
-	): unknown {
+		rating: RecommendationRating,
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(mediaId, "mediaId");
 		assertPositiveInt(mediaRecommendationId, "mediaRecommendationId");
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "recommendation");
-			const document = buildSaveRecommendationDocument(select);
-			return this.graphQLClient
-				.request<
-					{ SaveRecommendation: SelectedRecommendation<TSelect> | null },
-					{
-						mediaId: number;
-						mediaRecommendationId: number;
-						rating?: RecommendationRating;
-					}
-				>({
-					document,
-					variables: { mediaId, mediaRecommendationId, rating },
-				})
-				.then((raw) => ({ recommendation: raw.SaveRecommendation }));
-		}
-		return this.client.SaveRecommendation({
-			mediaId,
-			mediaRecommendationId,
-			rating,
+		return this.client.run(
+			SaveRecommendationDocument,
+			{ mediaId, mediaRecommendationId, rating },
+			options,
+			{ idempotent: true },
+		);
+	}
+
+	/** Votes on a review. Needs a token. */
+	rateReview<TSelect extends RateReviewSelect | undefined = undefined>(
+		reviewId: number,
+		rating: ReviewRating,
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		assertPositiveInt(reviewId, "reviewId");
+		return this.client.run(RateReviewDocument, { reviewId, rating }, options, {
+			idempotent: true,
 		});
 	}
 
-	/**
-	 * Rates a review. Requires authentication.
-	 * @param reviewId - The ID of the review to rate.
-	 * @param rating - Optional rating (`ReviewRating`).
-	 */
-	rateReview(
-		reviewId: number,
-		rating?: ReviewRating,
-	): ReturnType<ANILISTSDK["RateReview"]>;
-	rateReview<TSelect extends ReviewSelect>(
-		reviewId: number,
-		rating: ReviewRating | undefined,
-		options: RootSelectionOption<"review", TSelect>,
-	): Promise<{ review: SelectedReview<TSelect> | null }>;
-	rateReview<TSelect extends ReviewSelect>(
-		reviewId: number,
-		rating?: ReviewRating,
-		options?: RootSelectionOption<"review", TSelect>,
-	): unknown {
-		assertPositiveInt(reviewId, "reviewId");
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "review");
-			const document = buildRateReviewDocument(select);
-			return this.graphQLClient
-				.request<
-					{ RateReview: SelectedReview<TSelect> | null },
-					{ reviewId: number; rating?: ReviewRating }
-				>({ document, variables: { reviewId, rating } })
-				.then((raw) => ({ review: raw.RateReview }));
-		}
-		return this.client.RateReview({ reviewId, rating });
+	/** Creates a review, or changes the one with the given `id`. Needs a token. */
+	saveReview<TSelect extends SaveReviewSelect | undefined = undefined>(
+		input: SaveReviewInput,
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		return this.client.run(SaveReviewDocument, input, options, {
+			idempotent: input.id != null || undefined,
+		});
 	}
 
-	/**
-	 * Saves (creates or updates) a review. Requires authentication.
-	 * @param input - The review fields to save.
-	 */
-	saveReview(input: SaveReviewInput): ReturnType<ANILISTSDK["SaveReview"]>;
-	saveReview<TSelect extends ReviewSelect>(
-		input: SaveReviewInput,
-		options: RootSelectionOption<"review", TSelect>,
-	): Promise<{ review: SelectedReview<TSelect> | null }>;
-	saveReview<TSelect extends ReviewSelect>(
-		input: SaveReviewInput,
-		options?: RootSelectionOption<"review", TSelect>,
-	): unknown {
-		const mutationVariables: SaveReviewMutationVariables = {
-			body: input.body,
-			id: input.id,
-			mediaId: input.mediaId,
-			private: input.private,
-			score: input.score,
-			summary: input.summary,
-		};
-
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "review");
-			const document = buildSaveReviewDocument(select);
-			return this.graphQLClient
-				.request<
-					{ SaveReview: SelectedReview<TSelect> | null },
-					SaveReviewMutationVariables
-				>({ document, variables: mutationVariables })
-				.then((raw) => ({ review: raw.SaveReview }));
-		}
-		return this.client.SaveReview(mutationVariables);
-	}
-
-	/**
-	 * Deletes a review. Requires authentication.
-	 * @param id - The ID of the review to delete.
-	 */
-	deleteReview(id: number): ReturnType<ANILISTSDK["DeleteReview"]>;
-	deleteReview<TSelect extends DeletedSelect>(
+	/** Deletes a review. Needs a token. */
+	deleteReview<TSelect extends DeleteReviewSelect | undefined = undefined>(
 		id: number,
-		options: RootSelectionOption<"deleteReview", TSelect>,
-	): Promise<{ deleteReview: SelectedDeleted<TSelect> | null }>;
-	deleteReview<TSelect extends DeletedSelect>(
-		id: number,
-		options?: RootSelectionOption<"deleteReview", TSelect>,
-	): unknown {
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(id);
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "deleteReview");
-			const document = buildDeleteReviewDocument(select);
-			return this.graphQLClient
-				.request<
-					{ DeleteReview: SelectedDeleted<TSelect> | null },
-					{ id: number }
-				>({ document, variables: { id } })
-				.then((raw) => ({ deleteReview: raw.DeleteReview }));
-		}
-		return this.client.DeleteReview({ id });
+		return this.client.run(DeleteReviewDocument, { id }, options, {
+			idempotent: true,
+		});
 	}
 }

@@ -1,557 +1,184 @@
-import type { ANILISTSDK } from "../@types";
-import type { Page } from "../__generated__/anilist-schema";
 import {
-	type GraphQLClient,
-	MediaListStatus,
-	MediaType,
-} from "../__generated__/anilist-sdk";
-import {
-	buildMediaListCollectionByUserDocument,
-	buildReviewPageDocument,
-	buildUserByIdDocument,
-	buildUserByUsernameDocument,
-	buildUserPageDocument,
-	buildViewerDocument,
-	buildViewerStatisticsDocument,
-} from "../selections/builder";
-import type { RootSelectionOption } from "../selections/options";
-import {
-	hasSelection,
-	resolvePageSelection,
-	resolveSelection,
-} from "../selections/options";
-import type {
-	MediaListCollectionSelect,
-	ReviewPageSelect,
-	SelectedFields,
-	SelectedMediaListCollection,
-	SelectedReviewPage,
-	SelectedUser,
-	SelectedUserPage,
-	SelectedUserStatisticTypes,
-	UserPageSelect,
-	UserSelect,
-	UserStatisticTypesSelect,
-} from "../selections/types";
-import { assertPositiveInt, normalizePerPage } from "./validation";
+	GetUserAnimeListByUsernameDocument,
+	type GetUserAnimeListByUsernameSelect,
+	GetUserAnimeListDocument,
+	type GetUserAnimeListSelect,
+	GetUserInfoByUsernameDocument,
+	type GetUserInfoByUsernameSelect,
+	GetUserInfoDocument,
+	type GetUserInfoSelect,
+	GetUserListDocument,
+	type GetUserListSelect,
+	GetUserMangaListByUsernameDocument,
+	type GetUserMangaListByUsernameSelect,
+	GetUserMangaListDocument,
+	type GetUserMangaListSelect,
+	GetUserReviewsDocument,
+	type GetUserReviewsSelect,
+	GetUserStatisticsByUsernameDocument,
+	type GetUserStatisticsByUsernameSelect,
+	GetUserStatisticsDocument,
+	type GetUserStatisticsSelect,
+	GetViewerDocument,
+	type GetViewerSelect,
+	GetViewerStatisticsDocument,
+	type GetViewerStatisticsSelect,
+} from "../__generated__/anilist-operations";
+import type { MediaListStatus } from "../__generated__/anilist-schema";
+import type { AniListConnection } from "../client/AniListConnection";
+import type { AniListMethodOptions } from "../client/config";
+import { assertPositiveInt, pageVariables } from "../utils/assert";
 
-/**
- * Service class for interacting with AniList user-related queries.
- */
+/** Users, their lists and their statistics. */
 export class UserService {
-	private client: ANILISTSDK;
-	private graphQLClient: GraphQLClient | undefined;
+	constructor(private readonly client: AniListConnection) {}
 
-	/**
-	 * Constructs a new UserService instance.
-	 * @param client - An instance of the AniList SDK client.
-	 * @param graphQLClient - Optional low-level GraphQL client for selected queries.
-	 */
-	constructor(client: ANILISTSDK, graphQLClient?: GraphQLClient) {
-		this.client = client;
-		this.graphQLClient = graphQLClient;
-	}
-
-	/**
-	 * Retrieves basic user information by user ID.
-	 * @param userId - The unique ID of the user.
-	 * @returns A promise resolving to the user information.
-	 */
-	getUserInfo(userId: number): ReturnType<ANILISTSDK["GetUserInfo"]>;
-	getUserInfo<TSelect extends UserSelect>(
+	/** Gets one user. */
+	getUserInfo<TSelect extends GetUserInfoSelect | undefined = undefined>(
 		userId: number,
-		options: RootSelectionOption<"user", TSelect>,
-	): Promise<{ user: SelectedUser<TSelect> | null }>;
-	getUserInfo<TSelect extends UserSelect>(
-		userId: number,
-		options?: RootSelectionOption<"user", TSelect>,
-	): unknown {
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(userId, "userId");
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "user");
-			const document = buildUserByIdDocument(select);
-			return this.graphQLClient
-				.request<{ User: SelectedUser<TSelect> | null }, { id: number }>({
-					document,
-					variables: { id: userId },
-				})
-				.then((raw) => ({ user: raw.User }));
-		}
-		return this.client.GetUserInfo({ id: userId });
+		return this.client.run(GetUserInfoDocument, { id: userId }, options);
+	}
+
+	/** Gets one user by name. */
+	getUserInfoByUsername<
+		TSelect extends GetUserInfoByUsernameSelect | undefined = undefined,
+	>(userName: string, options?: AniListMethodOptions<TSelect>) {
+		return this.client.run(
+			GetUserInfoByUsernameDocument,
+			{ userName },
+			options,
+		);
 	}
 
 	/**
-	 * Retrieves basic user information by userName.
-	 * @param userName - The userName of the user.
-	 * @returns A promise resolving to the user information.
+	 * Gets what a user is watching, or their anime with another `status`. Use
+	 * `mediaList.getMediaListByUser` for every status at once.
 	 */
-	getUserInfoByUsername(
-		userName: string,
-	): ReturnType<ANILISTSDK["GetUserInfoByUsername"]>;
-	getUserInfoByUsername<TSelect extends UserSelect>(
-		userName: string,
-		options: RootSelectionOption<"user", TSelect>,
-	): Promise<{ user: SelectedUser<TSelect> | null }>;
-	getUserInfoByUsername<TSelect extends UserSelect>(
-		userName: string,
-		options?: RootSelectionOption<"user", TSelect>,
-	): unknown {
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "user");
-			const document = buildUserByUsernameDocument(select);
-			return this.graphQLClient
-				.request<{ User: SelectedUser<TSelect> | null }, { userName: string }>({
-					document,
-					variables: { userName },
-				})
-				.then((raw) => ({ user: raw.User }));
-		}
-		return this.client.GetUserInfoByUsername({ userName });
-	}
-
-	/**
-	 * Retrieves the user's anime list with optional filtering by status.
-	 * @param userId - The unique ID of the user.
-	 * @param status - Optional media list status filter defaults to current.
-	 * @returns A promise resolving to the user's anime list.
-	 */
-	getUserAnimeList(
+	getUserAnimeList<
+		TSelect extends GetUserAnimeListSelect | undefined = undefined,
+	>(
 		userId: number,
-		status?: MediaListStatus,
-	): ReturnType<ANILISTSDK["GetUserAnimeList"]>;
-	getUserAnimeList<TSelect extends MediaListCollectionSelect>(
-		userId: number,
-		status: MediaListStatus | undefined,
-		options: RootSelectionOption<"mediaListCollection", TSelect>,
-	): Promise<{
-		mediaListCollection: SelectedMediaListCollection<TSelect> | null;
-	}>;
-	getUserAnimeList<TSelect extends MediaListCollectionSelect>(
-		userId: number,
-		status?: MediaListStatus,
-		options?: RootSelectionOption<"mediaListCollection", TSelect>,
-	): unknown {
+		status: MediaListStatus = "CURRENT",
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(userId, "userId");
-		const normalizedStatus = status ?? MediaListStatus.Current;
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "mediaListCollection");
-			const document = buildMediaListCollectionByUserDocument(select, "id");
-			return this.graphQLClient
-				.request<
-					{ MediaListCollection: SelectedMediaListCollection<TSelect> | null },
-					{
-						userId: number;
-						mediaType: MediaType;
-						status: MediaListStatus;
-					}
-				>({
-					document,
-					variables: {
-						userId,
-						mediaType: MediaType.Anime,
-						status: normalizedStatus,
-					},
-				})
-				.then((raw) => ({ mediaListCollection: raw.MediaListCollection }));
-		}
-		return this.client.GetUserAnimeList({
-			status: normalizedStatus,
-			userId,
-		});
+		return this.client.run(
+			GetUserAnimeListDocument,
+			{ userId, status },
+			options,
+		);
+	}
+
+	/** Like {@link getUserAnimeList}, by the name of the user. */
+	getUserAnimeListByUsername<
+		TSelect extends GetUserAnimeListByUsernameSelect | undefined = undefined,
+	>(
+		userName: string,
+		status: MediaListStatus = "CURRENT",
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		return this.client.run(
+			GetUserAnimeListByUsernameDocument,
+			{ userName, status },
+			options,
+		);
 	}
 
 	/**
-	 * Retrieves the user's anime list with optional filtering by status.
-	 * @param userName - The userName of the user.
-	 * @param status - Optional media list status filter defaults to current.
-	 * @returns A promise resolving to the user's anime list.
+	 * Gets what a user is reading, or their manga with another `status`. Use
+	 * `mediaList.getMediaListByUser` for every status at once.
 	 */
-	getUserAnimeListByUsername(
-		userName: string,
-		status?: MediaListStatus,
-	): ReturnType<ANILISTSDK["GetUserAnimeListByUsername"]>;
-	getUserAnimeListByUsername<TSelect extends MediaListCollectionSelect>(
-		userName: string,
-		status: MediaListStatus | undefined,
-		options: RootSelectionOption<"mediaListCollection", TSelect>,
-	): Promise<{
-		mediaListCollection: SelectedMediaListCollection<TSelect> | null;
-	}>;
-	getUserAnimeListByUsername<TSelect extends MediaListCollectionSelect>(
-		userName: string,
-		status?: MediaListStatus,
-		options?: RootSelectionOption<"mediaListCollection", TSelect>,
-	): unknown {
-		const normalizedStatus = status ?? MediaListStatus.Current;
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "mediaListCollection");
-			const document = buildMediaListCollectionByUserDocument(
-				select,
-				"username",
-			);
-			return this.graphQLClient
-				.request<
-					{ MediaListCollection: SelectedMediaListCollection<TSelect> | null },
-					{
-						userName: string;
-						mediaType: MediaType;
-						status: MediaListStatus;
-					}
-				>({
-					document,
-					variables: {
-						userName,
-						mediaType: MediaType.Anime,
-						status: normalizedStatus,
-					},
-				})
-				.then((raw) => ({ mediaListCollection: raw.MediaListCollection }));
-		}
-		return this.client.GetUserAnimeListByUsername({
-			status: normalizedStatus,
-			userName,
-		});
-	}
-
-	/**
-	 * Retrieves the user's manga list with optional filtering by status.
-	 * @param userId - The unique ID of the user.
-	 * @param status - Optional media list status filter defaults to current.
-	 * @returns A promise resolving to the user's manga list.
-	 */
-	getUserMangaList(
+	getUserMangaList<
+		TSelect extends GetUserMangaListSelect | undefined = undefined,
+	>(
 		userId: number,
-		status?: MediaListStatus,
-	): ReturnType<ANILISTSDK["GetUserMangaList"]>;
-	getUserMangaList<TSelect extends MediaListCollectionSelect>(
-		userId: number,
-		status: MediaListStatus | undefined,
-		options: RootSelectionOption<"mediaListCollection", TSelect>,
-	): Promise<{
-		mediaListCollection: SelectedMediaListCollection<TSelect> | null;
-	}>;
-	getUserMangaList<TSelect extends MediaListCollectionSelect>(
-		userId: number,
-		status?: MediaListStatus,
-		options?: RootSelectionOption<"mediaListCollection", TSelect>,
-	): unknown {
+		status: MediaListStatus = "CURRENT",
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(userId, "userId");
-		const normalizedStatus = status ?? MediaListStatus.Current;
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "mediaListCollection");
-			const document = buildMediaListCollectionByUserDocument(select, "id");
-			return this.graphQLClient
-				.request<
-					{ MediaListCollection: SelectedMediaListCollection<TSelect> | null },
-					{
-						userId: number;
-						mediaType: MediaType;
-						status: MediaListStatus;
-					}
-				>({
-					document,
-					variables: {
-						userId,
-						mediaType: MediaType.Manga,
-						status: normalizedStatus,
-					},
-				})
-				.then((raw) => ({ mediaListCollection: raw.MediaListCollection }));
-		}
-		return this.client.GetUserMangaList({
-			status: normalizedStatus,
-			userId,
-		});
+		return this.client.run(
+			GetUserMangaListDocument,
+			{ userId, status },
+			options,
+		);
 	}
 
-	/**
-	 * Retrieves the user's manga list with optional filtering by status.
-	 * @param userName - The userName of the user.
-	 * @param status - Optional media list status filter defaults to current.
-	 * @returns A promise resolving to the user's manga list.
-	 */
-	getUserMangaListByUsername(
+	/** Like {@link getUserMangaList}, by the name of the user. */
+	getUserMangaListByUsername<
+		TSelect extends GetUserMangaListByUsernameSelect | undefined = undefined,
+	>(
 		userName: string,
-		status?: MediaListStatus,
-	): ReturnType<ANILISTSDK["GetUserMangaListByUsername"]>;
-	getUserMangaListByUsername<TSelect extends MediaListCollectionSelect>(
-		userName: string,
-		status: MediaListStatus | undefined,
-		options: RootSelectionOption<"mediaListCollection", TSelect>,
-	): Promise<{
-		mediaListCollection: SelectedMediaListCollection<TSelect> | null;
-	}>;
-	getUserMangaListByUsername<TSelect extends MediaListCollectionSelect>(
-		userName: string,
-		status?: MediaListStatus,
-		options?: RootSelectionOption<"mediaListCollection", TSelect>,
-	): unknown {
-		const normalizedStatus = status ?? MediaListStatus.Current;
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "mediaListCollection");
-			const document = buildMediaListCollectionByUserDocument(
-				select,
-				"username",
-			);
-			return this.graphQLClient
-				.request<
-					{ MediaListCollection: SelectedMediaListCollection<TSelect> | null },
-					{
-						userName: string;
-						mediaType: MediaType;
-						status: MediaListStatus;
-					}
-				>({
-					document,
-					variables: {
-						userName,
-						mediaType: MediaType.Manga,
-						status: normalizedStatus,
-					},
-				})
-				.then((raw) => ({ mediaListCollection: raw.MediaListCollection }));
-		}
-		return this.client.GetUserMangaListByUsername({
-			status: normalizedStatus,
-			userName,
-		});
+		status: MediaListStatus = "CURRENT",
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		return this.client.run(
+			GetUserMangaListByUsernameDocument,
+			{ userName, status },
+			options,
+		);
 	}
 
-	/**
-	 * Retrieves a paginated list of users.
-	 * @param page - Optional page number for pagination defaults to 1.
-	 * @param perPage - Optional number of users per page defaults to 10.
-	 * @returns A promise resolving to the paginated user list.
-	 */
-	getUserList(
-		page?: number,
-		perPage?: number,
-	): ReturnType<ANILISTSDK["GetUserList"]>;
-	getUserList<TSelect extends UserPageSelect>(
-		page: number,
-		perPage: number,
-		options: { select: { page: TSelect } },
-	): Promise<{ page: SelectedUserPage<TSelect> | null }>;
-	getUserList<TSelect extends UserPageSelect>(
+	/** Gets users. */
+	getUserList<TSelect extends GetUserListSelect | undefined = undefined>(
 		page = 1,
 		perPage = 10,
-		options?: { select: { page: TSelect } },
-	): unknown {
-		const limit = normalizePerPage(perPage, 10);
-		if (options?.select !== undefined) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const document = buildUserPageDocument(
-				"SelectedUserList",
-				"($page: Int, $perPage: Int)",
-				[],
-				resolvePageSelection<TSelect>(options.select, "users"),
-			);
-			return this.graphQLClient
-				.request<
-					{ Page: SelectedUserPage<TSelect> | null },
-					{ page: number; perPage: number }
-				>({ document, variables: { page, perPage: limit } })
-				.then((raw) => ({ page: raw.Page }));
-		}
-		return this.client.GetUserList({
-			page,
-			perPage: limit,
-		});
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		return this.client.run(
+			GetUserListDocument,
+			{ ...pageVariables(page, perPage) },
+			options,
+		);
 	}
 
-	/**
-	 * Retrieves user statistics by user ID.
-	 * @param userId - The unique ID of the user.
-	 * @returns A promise resolving to the user's statistics.
-	 */
-	getUserStatistics(
-		userId: number,
-	): ReturnType<ANILISTSDK["GetUserStatistics"]>;
-	getUserStatistics<TSelect extends UserSelect>(
-		userId: number,
-		options: RootSelectionOption<"user", TSelect>,
-	): Promise<{ user: SelectedUser<TSelect> | null }>;
-	getUserStatistics<TSelect extends UserSelect>(
-		userId: number,
-		options?: RootSelectionOption<"user", TSelect>,
-	): unknown {
+	/** Gets a user's anime and manga statistics. */
+	getUserStatistics<
+		TSelect extends GetUserStatisticsSelect | undefined = undefined,
+	>(userId: number, options?: AniListMethodOptions<TSelect>) {
 		assertPositiveInt(userId, "userId");
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "user");
-			const document = buildUserByIdDocument(select);
-			return this.graphQLClient
-				.request<{ User: SelectedUser<TSelect> | null }, { id: number }>({
-					document,
-					variables: { id: userId },
-				})
-				.then((raw) => ({ user: raw.User }));
-		}
-		return this.client.GetUserStatistics({ id: userId });
+		return this.client.run(GetUserStatisticsDocument, { id: userId }, options);
 	}
 
-	/**
-	 * Retrieves user statistics by userName.
-	 * @param userName - The userName of the user.
-	 * @returns A promise resolving to the user's statistics.
-	 */
-	getUserStatisticsByUsername(
-		userName: string,
-	): ReturnType<ANILISTSDK["GetUserStatisticsByUsername"]>;
-	getUserStatisticsByUsername<TSelect extends UserSelect>(
-		userName: string,
-		options: RootSelectionOption<"user", TSelect>,
-	): Promise<{ user: SelectedUser<TSelect> | null }>;
-	getUserStatisticsByUsername<TSelect extends UserSelect>(
-		userName: string,
-		options?: RootSelectionOption<"user", TSelect>,
-	): unknown {
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "user");
-			const document = buildUserByUsernameDocument(select);
-			return this.graphQLClient
-				.request<{ User: SelectedUser<TSelect> | null }, { userName: string }>({
-					document,
-					variables: { userName },
-				})
-				.then((raw) => ({ user: raw.User }));
-		}
-		return this.client.GetUserStatisticsByUsername({ userName });
+	/** Gets a user's anime and manga statistics, by name. */
+	getUserStatisticsByUsername<
+		TSelect extends GetUserStatisticsByUsernameSelect | undefined = undefined,
+	>(userName: string, options?: AniListMethodOptions<TSelect>) {
+		return this.client.run(
+			GetUserStatisticsByUsernameDocument,
+			{ userName },
+			options,
+		);
 	}
 
-	/**
-	 * Retrieves the authenticated user's profile. Requires authentication.
-	 * When `options.select` is provided, only the selected fields are returned.
-	 */
-	getViewer(): ReturnType<ANILISTSDK["GetViewer"]>;
-	getViewer<TSelect extends UserSelect>(options: {
-		select: TSelect;
-	}): Promise<{ Viewer: SelectedUser<TSelect> | null }>;
-	getViewer<TSelect extends UserSelect>(
-		options: RootSelectionOption<"viewer", TSelect>,
-	): Promise<{ viewer: SelectedUser<TSelect> | null }>;
-	getViewer<TSelect extends UserSelect>(
-		options?: RootSelectionOption<"viewer", TSelect>,
-	): unknown {
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "viewer");
-			const document = buildViewerDocument(select);
-			return this.graphQLClient
-				.request<{ Viewer: SelectedUser<TSelect> | null }>({ document })
-				.then((raw) => ({ viewer: raw.Viewer }));
-		}
-		return this.client.GetViewer();
-	}
-
-	/**
-	 * Retrieves the authenticated user's statistics. Requires authentication.
-	 * When `options.select` is provided, only the selected statistics are returned.
-	 */
-	getViewerStatistics(): ReturnType<ANILISTSDK["GetViewerStatistics"]>;
-	getViewerStatistics<TSelect extends UserStatisticTypesSelect>(options: {
-		select: TSelect;
-	}): Promise<{
-		Viewer: { statistics: SelectedUserStatisticTypes<TSelect> | null } | null;
-	}>;
-	getViewerStatistics<TSelect extends UserStatisticTypesSelect>(
-		options: RootSelectionOption<"viewerStatistics", TSelect>,
-	): Promise<{ viewerStatistics: SelectedUserStatisticTypes<TSelect> | null }>;
-	getViewerStatistics<TSelect extends UserStatisticTypesSelect>(
-		options?: RootSelectionOption<"viewerStatistics", TSelect>,
-	): unknown {
-		if (hasSelection(options)) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const select = resolveSelection(options, "viewerStatistics");
-			const document = buildViewerStatisticsDocument(select);
-			return this.graphQLClient
-				.request<{
-					Viewer: {
-						statistics: SelectedUserStatisticTypes<TSelect> | null;
-					} | null;
-				}>({ document })
-				.then((raw) => ({ viewerStatistics: raw.Viewer?.statistics ?? null }));
-		}
-		return this.client.GetViewerStatistics();
-	}
-
-	/**
-	 * Retrieves reviews written by a user.
-	 * When `options.select` is provided, only the selected fields are returned.
-	 * @param userId - The ID of the user whose reviews should be fetched.
-	 * @param page - Optional page number. Defaults to 1.
-	 * @param perPage - Optional number of reviews per page. Defaults to 10.
-	 */
-	getReviews(
-		userId: number,
-		page?: number,
-		perPage?: number,
-	): ReturnType<ANILISTSDK["GetUserReviews"]>;
-	getReviews<TSelect extends ReviewPageSelect>(
-		userId: number,
-		page: number,
-		perPage: number,
-		options: { select: { page: TSelect } },
-	): Promise<{ page: SelectedReviewPage<TSelect> | null }>;
-	getReviews<TSelect extends ReviewPageSelect>(
+	/** Gets the reviews a user wrote. */
+	getReviews<TSelect extends GetUserReviewsSelect | undefined = undefined>(
 		userId: number,
 		page = 1,
 		perPage = 10,
-		options?: { select: { page: TSelect } },
-	):
-		| ReturnType<ANILISTSDK["GetUserReviews"]>
-		| Promise<{ page: SelectedFields<Page, TSelect> | null }> {
-		const limit = normalizePerPage(perPage, 10);
+		options?: AniListMethodOptions<TSelect>,
+	) {
 		assertPositiveInt(userId, "userId");
-		if (options?.select !== undefined) {
-			if (!this.graphQLClient) {
-				throw new Error("graphQLClient is required for selected queries.");
-			}
-			const document = buildReviewPageDocument(
-				"SelectedUserReviews",
-				"($userId: Int, $page: Int, $perPage: Int)",
-				["userId: $userId"],
-				resolvePageSelection<TSelect>(options.select, "reviews"),
-			);
-			const selected: Promise<{
-				page: SelectedFields<Page, TSelect> | null;
-			}> = this.graphQLClient
-				.request<
-					{ Page: SelectedFields<Page, TSelect> | null },
-					{ userId: number; page: number; perPage: number }
-				>({ document, variables: { userId, page, perPage: limit } })
-				.then((raw) => ({ page: raw.Page }));
-			return selected;
-		}
-		return this.client.GetUserReviews({ userId, page, perPage: limit });
+		return this.client.run(
+			GetUserReviewsDocument,
+			{ userId, ...pageVariables(page, perPage) },
+			options,
+		);
+	}
+
+	/** Gets the signed-in user. Needs a token. */
+	getViewer<TSelect extends GetViewerSelect | undefined = undefined>(
+		options?: AniListMethodOptions<TSelect>,
+	) {
+		return this.client.run(GetViewerDocument, {}, options);
+	}
+
+	/** Gets every anime and manga statistic of the signed-in user. Needs a token. */
+	getViewerStatistics<
+		TSelect extends GetViewerStatisticsSelect | undefined = undefined,
+	>(options?: AniListMethodOptions<TSelect>) {
+		return this.client.run(GetViewerStatisticsDocument, {}, options);
 	}
 }

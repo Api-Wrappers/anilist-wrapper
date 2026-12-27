@@ -1,52 +1,28 @@
 /**
- * Manga workflow example.
+ * Manga lookup with only the fields it needs, and paging through a search.
  *
  * Run with:
  *   bun examples/manga-workflow.ts
  */
-import { Anilist } from "../src/index.ts";
+import { AniList, getTitle, paginate } from "../src/index.ts";
 
-const anilist = new Anilist();
+const anilist = new AniList();
 
-const titleOf = (
-	media:
-		| {
-				title?: {
-					userPreferred?: string | null;
-					english?: string | null;
-					romaji?: string | null;
-				} | null;
-		  }
-		| null
-		| undefined,
-) =>
-	media?.title?.userPreferred ?? media?.title?.english ?? media?.title?.romaji;
-
-const manga = await anilist.manga.getMangaById(30013);
+const { Media } = await anilist.manga.getMangaById(30013, {
+	select: { Media: { title: { userPreferred: true }, siteUrl: true } },
+});
 console.log("Lookup by ID");
-console.log(`- Title: ${titleOf(manga.Media)}`);
-console.log(`- Chapters: ${manga.Media?.chapters ?? "unknown"}`);
-console.log(`- URL: ${manga.Media?.siteUrl ?? "unknown"}`);
+console.log(`- ${Media?.title?.userPreferred}: ${Media?.siteUrl}`);
 
-const search = await anilist.manga.getMangaBySearch("Witch Hat Atelier", 1, 5);
-console.log("\nSearch results");
-
-for (const media of search.Page?.media ?? []) {
-	console.log(`- ${titleOf(media) ?? "Untitled"}`);
-}
-
-const trending = await anilist.manga.getMangaTrending(1, 5);
-console.log("\nTrending manga");
-
-for (const media of trending.Page?.media ?? []) {
-	console.log(`- ${titleOf(media) ?? "Untitled"}`);
-}
+const search = paginate(
+	(page) => anilist.manga.getMangaBySearch("Witch", page, 10),
+	{ maxItems: 15 },
+);
+console.log("\nSearch results from two pages");
+for await (const manga of search) console.log(`- ${getTitle(manga)}`);
 
 const relations = await anilist.manga.getMangaRelations(30013);
 console.log("\nRelations");
-
 for (const edge of relations.Media?.relations?.edges?.slice(0, 5) ?? []) {
-	console.log(
-		`- ${edge?.relationType ?? "RELATED"}: ${titleOf(edge?.node) ?? "Untitled"}`,
-	);
+	console.log(`- ${edge?.relationType}: ${getTitle(edge?.node)}`);
 }

@@ -1,0 +1,607 @@
+mutation DeleteActivity($id: Int) {
+  DeleteActivity(id: $id) {
+    deleted
+  }
+}
+
+mutation DeleteActivityReply($id: Int) {
+  DeleteActivityReply(id: $id) {
+    deleted
+  }
+}
+
+mutation DeleteThread($id: Int) {
+  DeleteThread(id: $id) {
+    deleted
+  }
+}
+
+mutation DeleteThreadComment($id: Int) {
+  DeleteThreadComment(id: $id) {
+    deleted
+  }
+}
+
+query GetActivities($userId: Int, $page: Int = 1, $perPage: Int = 25) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+      total
+    }
+    activities(userId: $userId, sort: ID_DESC) {
+      __typename
+      ... on TextActivity {
+        id
+        type
+        userId
+        createdAt
+        text
+      }
+      ... on ListActivity {
+        id
+        type
+        userId
+        createdAt
+        status
+        progress
+      }
+      ... on MessageActivity {
+        id
+        type
+        messengerId
+        createdAt
+        message
+      }
+    }
+  }
+}
+
+query GetActivity($id: Int!) {
+  Activity(id: $id) {
+    __typename
+    ... on TextActivity {
+      id
+      type
+      userId
+      createdAt
+      text
+    }
+    ... on ListActivity {
+      id
+      type
+      userId
+      createdAt
+      status
+      progress
+    }
+    ... on MessageActivity {
+      id
+      type
+      messengerId
+      createdAt
+      message
+    }
+  }
+}
+
+query GetActivityReplies($activityId: Int, $page: Int = 1, $perPage: Int = 25) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+      total
+    }
+    activityReplies(activityId: $activityId) {
+      id
+      activityId
+      userId
+      text
+      createdAt
+      likeCount
+      isLiked
+      user {
+        id
+        name
+      }
+    }
+  }
+}
+
+query GetActivityReply($id: Int!) {
+  ActivityReply(id: $id) {
+    id
+    activityId
+    userId
+    text
+    createdAt
+    likeCount
+    isLiked
+    user {
+      id
+      name
+    }
+  }
+}
+
+query GetFollowers($userId: Int!, $page: Int = 1, $perPage: Int = 25) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+      total
+    }
+    followers(userId: $userId) {
+      id
+      name
+      siteUrl
+    }
+  }
+}
+
+query GetFollowing($userId: Int!, $page: Int = 1, $perPage: Int = 25) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+      total
+    }
+    following(userId: $userId) {
+      id
+      name
+      siteUrl
+    }
+  }
+}
+
+query GetMarkdown($markdown: String!) {
+  Markdown(markdown: $markdown) {
+    html
+  }
+}
+
+query GetNotifications($page: Int = 1, $perPage: Int = 25, $resetNotificationCount: Boolean = false) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+      total
+    }
+    notifications(resetNotificationCount: $resetNotificationCount) {
+      __typename
+      ... on ActivityLikeNotification {
+        id
+        type
+        createdAt
+      }
+      ... on ActivityMentionNotification {
+        id
+        type
+        createdAt
+      }
+      ... on ActivityMessageNotification {
+        id
+        type
+        createdAt
+      }
+      ... on ActivityReplyLikeNotification {
+        id
+        type
+        createdAt
+      }
+      ... on ActivityReplyNotification {
+        id
+        type
+        createdAt
+      }
+      ... on ActivityReplySubscribedNotification {
+        id
+        type
+        createdAt
+      }
+      ... on AiringNotification {
+        id
+        type
+        createdAt
+      }
+      ... on CharacterSubmissionUpdateNotification {
+        id
+        type
+        createdAt
+      }
+      ... on FollowRequestAcceptedNotification {
+        id
+        type
+        createdAt
+      }
+      ... on FollowRequestNotification {
+        id
+        type
+        createdAt
+      }
+      ... on FollowingNotification {
+        id
+        type
+        createdAt
+      }
+      ... on MediaDataChangeNotification {
+        id
+        type
+        createdAt
+      }
+      ... on MediaDeletionNotification {
+        id
+        type
+        createdAt
+      }
+      ... on MediaMergeNotification {
+        id
+        type
+        createdAt
+      }
+      ... on MediaSubmissionUpdateNotification {
+        id
+        type
+        createdAt
+      }
+      ... on RelatedMediaAdditionNotification {
+        id
+        type
+        createdAt
+      }
+      ... on StaffSubmissionUpdateNotification {
+        id
+        type
+        createdAt
+      }
+      ... on ThreadCommentLikeNotification {
+        id
+        type
+        createdAt
+      }
+      ... on ThreadCommentMentionNotification {
+        id
+        type
+        createdAt
+      }
+      ... on ThreadCommentReplyNotification {
+        id
+        type
+        createdAt
+      }
+      ... on ThreadCommentSubscribedNotification {
+        id
+        type
+        createdAt
+      }
+      ... on ThreadLikeNotification {
+        id
+        type
+        createdAt
+      }
+    }
+  }
+}
+
+query GetSiteStatistics {
+  SiteStatistics {
+    users {
+      nodes {
+        count
+        date
+        change
+      }
+    }
+    anime {
+      nodes {
+        count
+        date
+        change
+      }
+    }
+    manga {
+      nodes {
+        count
+        date
+        change
+      }
+    }
+    characters {
+      nodes {
+        count
+        date
+        change
+      }
+    }
+    staff {
+      nodes {
+        count
+        date
+        change
+      }
+    }
+    studios {
+      nodes {
+        count
+        date
+        change
+      }
+    }
+    reviews {
+      nodes {
+        count
+        date
+        change
+      }
+    }
+  }
+}
+
+query GetThread($id: Int!) {
+  Thread(id: $id) {
+    id
+    title
+    body
+    userId
+    createdAt
+    updatedAt
+    replyCount
+    viewCount
+    likeCount
+    isLocked
+    isSticky
+    isSubscribed
+    user {
+      id
+      name
+    }
+  }
+}
+
+query GetThreadComment($id: Int!) {
+  ThreadComment(id: $id) {
+    id
+    threadId
+    userId
+    comment
+    createdAt
+    updatedAt
+    likeCount
+    isLiked
+    user {
+      id
+      name
+    }
+  }
+}
+
+query GetThreadComments($threadId: Int, $page: Int = 1, $perPage: Int = 25) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+      total
+    }
+    threadComments(threadId: $threadId) {
+      id
+      threadId
+      userId
+      comment
+      createdAt
+      updatedAt
+      likeCount
+      isLiked
+      user {
+        id
+        name
+      }
+    }
+  }
+}
+
+query GetThreads($search: String, $userId: Int, $page: Int = 1, $perPage: Int = 25) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+      total
+    }
+    threads(search: $search, userId: $userId, sort: ID_DESC) {
+      id
+      title
+      body
+      userId
+      createdAt
+      updatedAt
+      replyCount
+      viewCount
+      likeCount
+      isLocked
+      isSticky
+      isSubscribed
+      user {
+        id
+        name
+      }
+    }
+  }
+}
+
+mutation SaveActivityReply($id: Int, $activityId: Int, $text: String, $asMod: Boolean) {
+  SaveActivityReply(id: $id, activityId: $activityId, text: $text, asMod: $asMod) {
+    id
+    activityId
+    userId
+    text
+    createdAt
+    likeCount
+    isLiked
+    user {
+      id
+      name
+    }
+  }
+}
+
+mutation SaveMessageActivity($id: Int, $message: String, $recipientId: Int, $private: Boolean, $locked: Boolean, $asMod: Boolean) {
+  SaveMessageActivity(
+    id: $id
+    message: $message
+    recipientId: $recipientId
+    private: $private
+    locked: $locked
+    asMod: $asMod
+  ) {
+    id
+    type
+    messengerId
+    createdAt
+    message
+    isLiked
+    isLocked
+    likeCount
+    siteUrl
+  }
+}
+
+mutation SaveTextActivity($id: Int, $text: String, $locked: Boolean) {
+  SaveTextActivity(id: $id, text: $text, locked: $locked) {
+    id
+    type
+    userId
+    createdAt
+    text
+    isLiked
+    isLocked
+    likeCount
+    siteUrl
+  }
+}
+
+mutation SaveThread($id: Int, $title: String, $body: String, $categories: [Int], $mediaCategories: [Int], $sticky: Boolean, $locked: Boolean) {
+  SaveThread(
+    id: $id
+    title: $title
+    body: $body
+    categories: $categories
+    mediaCategories: $mediaCategories
+    sticky: $sticky
+    locked: $locked
+  ) {
+    id
+    title
+    body
+    userId
+    createdAt
+    updatedAt
+    replyCount
+    viewCount
+    likeCount
+    isLocked
+    isSticky
+    isSubscribed
+    user {
+      id
+      name
+    }
+  }
+}
+
+mutation SaveThreadComment($id: Int, $threadId: Int, $parentCommentId: Int, $comment: String, $locked: Boolean) {
+  SaveThreadComment(
+    id: $id
+    threadId: $threadId
+    parentCommentId: $parentCommentId
+    comment: $comment
+    locked: $locked
+  ) {
+    id
+    threadId
+    userId
+    comment
+    createdAt
+    updatedAt
+    likeCount
+    isLiked
+    user {
+      id
+      name
+    }
+  }
+}
+
+mutation ToggleActivityPin($id: Int, $pinned: Boolean) {
+  ToggleActivityPin(id: $id, pinned: $pinned) {
+    __typename
+    ... on TextActivity {
+      id
+      isPinned
+    }
+    ... on ListActivity {
+      id
+      isPinned
+    }
+    ... on MessageActivity {
+      id
+      isPinned
+    }
+  }
+}
+
+mutation ToggleActivitySubscription($activityId: Int, $subscribe: Boolean) {
+  ToggleActivitySubscription(activityId: $activityId, subscribe: $subscribe) {
+    __typename
+    ... on TextActivity {
+      id
+      isSubscribed
+    }
+    ... on ListActivity {
+      id
+      isSubscribed
+    }
+    ... on MessageActivity {
+      id
+      isSubscribed
+    }
+  }
+}
+
+mutation ToggleFollow($userId: Int) {
+  ToggleFollow(userId: $userId) {
+    id
+    name
+    isFollowing
+    siteUrl
+  }
+}
+
+mutation ToggleLike($id: Int, $type: LikeableType) {
+  ToggleLikeV2(id: $id, type: $type) {
+    __typename
+    ... on ActivityReply {
+      id
+    }
+    ... on ListActivity {
+      id
+    }
+    ... on MessageActivity {
+      id
+    }
+    ... on TextActivity {
+      id
+    }
+    ... on Thread {
+      id
+    }
+    ... on ThreadComment {
+      id
+    }
+  }
+}
+
+mutation ToggleThreadSubscription($threadId: Int, $subscribe: Boolean) {
+  ToggleThreadSubscription(threadId: $threadId, subscribe: $subscribe) {
+    id
+    isSubscribed
+  }
+}

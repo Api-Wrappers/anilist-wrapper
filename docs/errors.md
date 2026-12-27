@@ -1,81 +1,61 @@
-# Error Handling
+# Errors and rate limits
 
-The wrapper re-exports the typed error classes and guards from
-`@api-wrappers/api-core`, so callers can narrow failures without depending on
-that package directly.
+| Error | When | Check with |
+|---|---|---|
+| `AuthError` | There is no token, or AniList doesn't accept it. Log the user in again. | `isAuthError` |
+| `NotFoundError` | What you asked for doesn't exist. | `isNotFoundError` |
+| `RateLimitError` | AniList is still refusing requests after the retries. `retryAfterMs` says for how long. | `isRateLimitError` |
+| `TimeoutError` | `timeoutMs` or `deadlineMs` ran out. | `isTimeoutError` |
+| `GraphQLRequestError` | AniList refused the request for another reason. `graphqlErrors` has the details. | `isGraphQLRequestError` |
+| `ApiError` | Any other failed response. All of the above except `TimeoutError` extend it. | `isApiError` |
 
-## Error classes
+The message is AniList's own, and `status` is the HTTP status.
 
-| Error | Thrown when |
-| --- | --- |
-| `ApiError` | Any non-2xx HTTP response that is not a rate limit or timeout. |
-| `RateLimitError` | HTTP 429 from AniList. Extends `ApiError`. |
-| `TimeoutError` | A request exceeds `timeoutMs`. |
-| `GraphQLRequestError` | HTTP 200 with a non-empty `errors` array. Extends `ApiError` and exposes `graphqlErrors`. |
-
-## Type guards
-
-```typescript
+```ts
 import {
-	isApiError,
-	isGraphQLRequestError,
-	isRateLimitError,
-	isTimeoutError,
+  isAuthError,
+  isNotFoundError,
+  isRateLimitError,
 } from "@api-wrappers/anilist-wrapper";
-```
-
-Each guard narrows `unknown` to the matching class. `isApiError` also matches
-`RateLimitError` and `GraphQLRequestError` because both extend `ApiError`.
-
-## Example
-
-```typescript
-import {
-	Anilist,
-	ApiError,
-	GraphQLRequestError,
-	RateLimitError,
-	isRateLimitError,
-	isTimeoutError,
-} from "@api-wrappers/anilist-wrapper";
-
-const anilist = new Anilist(process.env.ANILIST_TOKEN);
 
 try {
-	const { media } = await anilist.anime.getAnimeById(16498, {
-		select: { media: { id: true, title: { userPreferred: true } } },
-	});
-	console.log(media?.title?.userPreferred);
+  await anilist.mediaList.saveEntry({ mediaId: 1, progress: 3 });
 } catch (error) {
-	if (isRateLimitError(error)) {
-		// Back off before retrying; AniList also sends Retry-After.
-		console.warn("Rate limited, retry later.");
-	} else if (isTimeoutError(error)) {
-		console.warn("Request timed out.");
-	} else if (error instanceof GraphQLRequestError) {
-		// The server returned GraphQL errors for an otherwise valid request.
-		console.error(error.graphqlErrors.map((detail) => detail.message));
-	} else if (error instanceof ApiError) {
-		console.error(`AniList request failed with HTTP ${error.status}.`);
-	} else {
-		throw error;
-	}
+  if (isAuthError(error)) console.log("Log in again.");
+  else if (isNotFoundError(error)) console.log("No such anime.");
+  else if (isRateLimitError(error)) console.log(error.retryAfterMs);
+  else throw error;
 }
 ```
 
-## Rate limits and retries
+Bad arguments, such as an `id` of 0 or more than 50 per page, throw a `TypeError` or `RangeError` before anything is sent.
 
-AniList documents a 90 requests/minute budget (temporarily lowered at times)
-and may return HTTP 429 with `Retry-After`, `X-RateLimit-Remaining`, and
-`X-RateLimit-Reset` headers.
+## Rate limits
 
-The default client policy retries HTTP 429 up to four total attempts with
-exponential backoff and respects `Retry-After`. See
-[Client options](./client-options.md) for the default `retry` configuration
-and for proactive throttling with `createRateLimitPlugin`.
+AniList allows a number of requests per minute for each IP address. It documents 90, but has long allowed 30. It also refuses bursts of requests before that limit is reached.
 
-## Raw GraphQL errors
+The client handles both: it follows the limit AniList reports, sends at most 5 requests a second, and waits when needed. Every client in the process shares that count. Servers that share an IP address can't see each other's requests, so they may still be refused at times.
 
-`anilist.graphql.request(...)` throws the same typed errors. A GraphQL
-response whose `errors` array is non-empty is surfaced as
-`GraphQLRequestError` with the individual `graphqlErrors` entries attached.
+Change the limit per minute for one client with `rateLimit`, or turn all of it off with `false`:
+
+```ts
+import { AniList } from "@api-wrappers/anilist-wrapper";
+
+// Never wait longer than 5 seconds: throw a RateLimitError instead.
+new AniList({ rateLimit: { maxWaitMs: 5_000 } });
+new AniList({ rateLimit: false });
+```
+
+## Retries
+
+Reads are tried 3 times after a rate limit, a server error, or a lost connection. So are changes that give the same result twice, such as `saveEntry`, `deleteEntry`, or saving something with an `id`.
+
+Toggles and new posts are not, because the first try may have worked: a second one would undo the toggle or post twice. Only after a rate limit are they sent once more, since AniList didn't run them.
+
+Change it with `retry`:
+
+```ts
+import { AniList } from "@api-wrappers/anilist-wrapper";
+
+new AniList({ retry: { maxAttempts: 5, delayMs: 2_000 } });
+```

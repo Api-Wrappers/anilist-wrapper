@@ -41,20 +41,8 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Check formatting and lint
-        run: bun run check
-
-      - name: Typecheck
-        run: bun run typecheck
-
-      - name: Run tests
-        run: bun run test
-
-      - name: Build
-        run: bun run build
-
-      - name: Pack dry-run
-        run: bun pm pack --dry-run
+      - name: Verify package
+        run: bun run verify
 
       - name: Create release PR or publish
         uses: changesets/action@v2.1.2
