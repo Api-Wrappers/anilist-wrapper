@@ -1,0 +1,106 @@
+mutation DeleteReview($id: Int) {
+  DeleteReview(id: $id) {
+    deleted
+  }
+}
+
+query GetAiringSchedule($id: Int!) {
+  AiringSchedule(id: $id) {
+    ...AiringScheduleFragment
+  }
+}
+
+query GetAiringSchedulesByMedia($mediaId: Int, $page: Int = 1, $perPage: Int = 25) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+      total
+    }
+    airingSchedules(mediaId: $mediaId) {
+      ...AiringScheduleFragment
+    }
+  }
+}
+
+query GetGenres {
+  GenreCollection
+}
+
+query GetMediaById($id: Int!) {
+  Media(id: $id) {
+    ...MediaFragment
+  }
+}
+
+query GetMediaReviews($mediaId: Int, $page: Int = 1, $perPage: Int = 10) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+      total
+    }
+    reviews(mediaId: $mediaId) {
+      ...ReviewFragment
+    }
+  }
+}
+
+query GetMediaTags($status: Int) {
+  MediaTagCollection(status: $status) {
+    ...MediaTagFragment
+  }
+}
+
+query GetRecommendationsPage($mediaId: Int, $page: Int = 1, $perPage: Int = 10) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+      currentPage
+      total
+    }
+    recommendations(mediaId: $mediaId) {
+      ...RecommendationFragment
+    }
+  }
+}
+
+mutation RateReview($reviewId: Int, $rating: ReviewRating) {
+  RateReview(reviewId: $reviewId, rating: $rating) {
+    ...ReviewFragment
+  }
+}
+
+mutation SaveRecommendation($mediaId: Int, $mediaRecommendationId: Int, $rating: RecommendationRating) {
+  SaveRecommendation(
+    mediaId: $mediaId
+    mediaRecommendationId: $mediaRecommendationId
+    rating: $rating
+  ) {
+    ...RecommendationFragment
+  }
+}
+
+mutation SaveReview($id: Int, $mediaId: Int, $body: String, $summary: String, $score: Int, $private: Boolean) {
+  SaveReview(
+    id: $id
+    mediaId: $mediaId
+    body: $body
+    summary: $summary
+    score: $score
+    private: $private
+  ) {
+    ...ReviewFragment
+  }
+}
+
+query GetMediaByIds($ids: [Int], $page: Int, $perPage: Int) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+    }
+    media(id_in: $ids) {
+      ...MediaFragment
+    }
+  }
+}

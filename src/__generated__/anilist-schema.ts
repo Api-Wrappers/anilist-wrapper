@@ -7,13 +7,14 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
-  CountryCode: { input: unknown; output: unknown; }
-  FuzzyDateInt: { input: unknown; output: unknown; }
+  CountryCode: { input: string; output: string; }
+  FuzzyDateInt: { input: number; output: number; }
   Json: { input: unknown; output: unknown; }
 };
 
 /** Notification for when a activity is liked */
 export type ActivityLikeNotification = {
+  __typename?: 'ActivityLikeNotification';
   /** The liked activity */
   activity: Maybe<ActivityUnion>;
   /** The id of the activity which was liked */
@@ -34,6 +35,7 @@ export type ActivityLikeNotification = {
 
 /** Notification for when authenticated user is @ mentioned in activity or reply */
 export type ActivityMentionNotification = {
+  __typename?: 'ActivityMentionNotification';
   /** The liked activity */
   activity: Maybe<ActivityUnion>;
   /** The id of the activity where mentioned */
@@ -54,6 +56,7 @@ export type ActivityMentionNotification = {
 
 /** Notification for when a user is send an activity message */
 export type ActivityMessageNotification = {
+  __typename?: 'ActivityMessageNotification';
   /** The id of the activity message */
   activityId: Scalars['Int']['output'];
   /** The notification context text */
@@ -74,6 +77,7 @@ export type ActivityMessageNotification = {
 
 /** Replay to an activity item */
 export type ActivityReply = {
+  __typename?: 'ActivityReply';
   /** The id of the parent activity */
   activityId: Maybe<Scalars['Int']['output']>;
   /** The time the reply was created at */
@@ -97,12 +101,13 @@ export type ActivityReply = {
 
 /** Replay to an activity item */
 export type ActivityReplyTextArgs = {
-  asHtml: InputMaybe<Scalars['Boolean']['input']>;
-  htmlVersion: InputMaybe<Scalars['Int']['input']>;
+  asHtml?: InputMaybe<Scalars['Boolean']['input']>;
+  htmlVersion?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** Notification for when a activity reply is liked */
 export type ActivityReplyLikeNotification = {
+  __typename?: 'ActivityReplyLikeNotification';
   /** The liked activity */
   activity: Maybe<ActivityUnion>;
   /** The id of the activity where the reply which was liked */
@@ -123,6 +128,7 @@ export type ActivityReplyLikeNotification = {
 
 /** Notification for when a user replies to the authenticated users activity */
 export type ActivityReplyNotification = {
+  __typename?: 'ActivityReplyNotification';
   /** The liked activity */
   activity: Maybe<ActivityUnion>;
   /** The id of the activity which was replied too */
@@ -143,6 +149,7 @@ export type ActivityReplyNotification = {
 
 /** Notification for when a user replies to activity the authenticated user has replied to */
 export type ActivityReplySubscribedNotification = {
+  __typename?: 'ActivityReplySubscribedNotification';
   /** The liked activity */
   activity: Maybe<ActivityUnion>;
   /** The id of the activity which was replied too */
@@ -162,31 +169,34 @@ export type ActivityReplySubscribedNotification = {
 };
 
 /** Activity sort enums */
-export enum ActivitySort {
-  Id = 'ID',
-  IdDesc = 'ID_DESC',
-  Pinned = 'PINNED'
-}
+export const ActivitySort = {
+  Id: 'ID',
+  IdDesc: 'ID_DESC',
+  Pinned: 'PINNED'
+} as const;
 
+export type ActivitySort = typeof ActivitySort[keyof typeof ActivitySort];
 /** Activity type enum. */
-export enum ActivityType {
+export const ActivityType = {
   /** A anime list update activity */
-  AnimeList = 'ANIME_LIST',
+  AnimeList: 'ANIME_LIST',
   /** A manga list update activity */
-  MangaList = 'MANGA_LIST',
+  MangaList: 'MANGA_LIST',
   /** Anime & Manga list update, only used in query arguments */
-  MediaList = 'MEDIA_LIST',
+  MediaList: 'MEDIA_LIST',
   /** A text message activity sent to another user */
-  Message = 'MESSAGE',
+  Message: 'MESSAGE',
   /** A text activity */
-  Text = 'TEXT'
-}
+  Text: 'TEXT'
+} as const;
 
+export type ActivityType = typeof ActivityType[keyof typeof ActivityType];
 /** Activity union type */
 export type ActivityUnion = ListActivity | MessageActivity | TextActivity;
 
 /** Notification for when an episode of anime airs */
 export type AiringNotification = {
+  __typename?: 'AiringNotification';
   /** The id of the aired anime */
   animeId: Scalars['Int']['output'];
   /** The notification context text */
@@ -205,6 +215,7 @@ export type AiringNotification = {
 
 /** Score & Watcher stats for airing anime by episode and mid-week */
 export type AiringProgression = {
+  __typename?: 'AiringProgression';
   /** The episode the stats were recorded at. .5 is the mid point between 2 episodes airing dates. */
   episode: Maybe<Scalars['Float']['output']>;
   /** The weighted average score for the media */
@@ -215,6 +226,7 @@ export type AiringProgression = {
 
 /** Media Airing Schedule. NOTE: We only aim to guarantee that FUTURE airing data is present and accurate. */
 export type AiringSchedule = {
+  __typename?: 'AiringSchedule';
   /** The time the episode airs at */
   airingAt: Scalars['Int']['output'];
   /** The airing episode number */
@@ -230,6 +242,7 @@ export type AiringSchedule = {
 };
 
 export type AiringScheduleConnection = {
+  __typename?: 'AiringScheduleConnection';
   edges: Maybe<Array<Maybe<AiringScheduleEdge>>>;
   nodes: Maybe<Array<Maybe<AiringSchedule>>>;
   /** The pagination information */
@@ -238,35 +251,38 @@ export type AiringScheduleConnection = {
 
 /** AiringSchedule connection edge */
 export type AiringScheduleEdge = {
+  __typename?: 'AiringScheduleEdge';
   /** The id of the connection */
   id: Maybe<Scalars['Int']['output']>;
   node: Maybe<AiringSchedule>;
 };
 
 export type AiringScheduleInput = {
-  airingAt: InputMaybe<Scalars['Int']['input']>;
-  episode: InputMaybe<Scalars['Int']['input']>;
-  timeUntilAiring: InputMaybe<Scalars['Int']['input']>;
+  airingAt?: InputMaybe<Scalars['Int']['input']>;
+  episode?: InputMaybe<Scalars['Int']['input']>;
+  timeUntilAiring?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** Airing schedule sort enums */
-export enum AiringSort {
-  Episode = 'EPISODE',
-  EpisodeDesc = 'EPISODE_DESC',
-  Id = 'ID',
-  IdDesc = 'ID_DESC',
-  MediaId = 'MEDIA_ID',
-  MediaIdDesc = 'MEDIA_ID_DESC',
-  Time = 'TIME',
-  TimeDesc = 'TIME_DESC'
-}
+export const AiringSort = {
+  Episode: 'EPISODE',
+  EpisodeDesc: 'EPISODE_DESC',
+  Id: 'ID',
+  IdDesc: 'ID_DESC',
+  MediaId: 'MEDIA_ID',
+  MediaIdDesc: 'MEDIA_ID_DESC',
+  Time: 'TIME',
+  TimeDesc: 'TIME_DESC'
+} as const;
 
+export type AiringSort = typeof AiringSort[keyof typeof AiringSort];
 export type AniChartHighlightInput = {
-  highlight: InputMaybe<Scalars['String']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
+  highlight?: InputMaybe<Scalars['String']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type AniChartUser = {
+  __typename?: 'AniChartUser';
   highlights: Maybe<Scalars['Json']['output']>;
   settings: Maybe<Scalars['Json']['output']>;
   user: Maybe<User>;
@@ -274,6 +290,7 @@ export type AniChartUser = {
 
 /** A character that features in an anime or manga */
 export type Character = {
+  __typename?: 'Character';
   /** The character's age. Note this is a string, not an int, it may contain further text and additional ages. */
   age: Maybe<Scalars['String']['output']>;
   /** The characters blood type */
@@ -311,21 +328,22 @@ export type Character = {
 
 /** A character that features in an anime or manga */
 export type CharacterDescriptionArgs = {
-  asHtml: InputMaybe<Scalars['Boolean']['input']>;
-  htmlVersion: InputMaybe<Scalars['Int']['input']>;
+  asHtml?: InputMaybe<Scalars['Boolean']['input']>;
+  htmlVersion?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** A character that features in an anime or manga */
 export type CharacterMediaArgs = {
-  onList: InputMaybe<Scalars['Boolean']['input']>;
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaSort>>>;
-  type: InputMaybe<MediaType>;
+  onList?: InputMaybe<Scalars['Boolean']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaSort>>>;
+  type?: InputMaybe<MediaType>;
 };
 
 export type CharacterConnection = {
+  __typename?: 'CharacterConnection';
   edges: Maybe<Array<Maybe<CharacterEdge>>>;
   nodes: Maybe<Array<Maybe<Character>>>;
   /** The pagination information */
@@ -334,6 +352,7 @@ export type CharacterConnection = {
 
 /** Character connection edge */
 export type CharacterEdge = {
+  __typename?: 'CharacterEdge';
   /** The order the character should be displayed from the users favourites */
   favouriteOrder: Maybe<Scalars['Int']['output']>;
   /** The id of the connection */
@@ -354,18 +373,19 @@ export type CharacterEdge = {
 
 /** Character connection edge */
 export type CharacterEdgeVoiceActorRolesArgs = {
-  language: InputMaybe<StaffLanguage>;
-  sort: InputMaybe<Array<InputMaybe<StaffSort>>>;
+  language?: InputMaybe<StaffLanguage>;
+  sort?: InputMaybe<Array<InputMaybe<StaffSort>>>;
 };
 
 
 /** Character connection edge */
 export type CharacterEdgeVoiceActorsArgs = {
-  language: InputMaybe<StaffLanguage>;
-  sort: InputMaybe<Array<InputMaybe<StaffSort>>>;
+  language?: InputMaybe<StaffLanguage>;
+  sort?: InputMaybe<Array<InputMaybe<StaffSort>>>;
 };
 
 export type CharacterImage = {
+  __typename?: 'CharacterImage';
   /** The character's image of media at its largest size */
   large: Maybe<Scalars['String']['output']>;
   /** The character's image of media at medium size */
@@ -374,6 +394,7 @@ export type CharacterImage = {
 
 /** The names of the character */
 export type CharacterName = {
+  __typename?: 'CharacterName';
   /** Other names the character might be referred to as */
   alternative: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   /** Other names the character might be referred to as but are spoilers */
@@ -395,56 +416,60 @@ export type CharacterName = {
 /** The names of the character */
 export type CharacterNameInput = {
   /** Other names the character might be referred by */
-  alternative: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  alternative?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** Other names the character might be referred to as but are spoilers */
-  alternativeSpoiler: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  alternativeSpoiler?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** The character's given name */
-  first: InputMaybe<Scalars['String']['input']>;
+  first?: InputMaybe<Scalars['String']['input']>;
   /** The character's surname */
-  last: InputMaybe<Scalars['String']['input']>;
+  last?: InputMaybe<Scalars['String']['input']>;
   /** The character's middle name */
-  middle: InputMaybe<Scalars['String']['input']>;
+  middle?: InputMaybe<Scalars['String']['input']>;
   /** The character's full name in their native language */
-  native: InputMaybe<Scalars['String']['input']>;
+  native?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** The role the character plays in the media */
-export enum CharacterRole {
+export const CharacterRole = {
   /** A background character in the media */
-  Background = 'BACKGROUND',
+  Background: 'BACKGROUND',
   /** A primary character role in the media */
-  Main = 'MAIN',
+  Main: 'MAIN',
   /** A supporting character role in the media */
-  Supporting = 'SUPPORTING'
-}
+  Supporting: 'SUPPORTING'
+} as const;
 
+export type CharacterRole = typeof CharacterRole[keyof typeof CharacterRole];
 /** Character sort enums */
-export enum CharacterSort {
-  Favourites = 'FAVOURITES',
-  FavouritesDesc = 'FAVOURITES_DESC',
-  Id = 'ID',
-  IdDesc = 'ID_DESC',
+export const CharacterSort = {
+  Favourites: 'FAVOURITES',
+  FavouritesDesc: 'FAVOURITES_DESC',
+  Id: 'ID',
+  IdDesc: 'ID_DESC',
   /** Order manually decided by moderators */
-  Relevance = 'RELEVANCE',
-  Role = 'ROLE',
-  RoleDesc = 'ROLE_DESC',
-  SearchMatch = 'SEARCH_MATCH'
-}
+  Relevance: 'RELEVANCE',
+  Role: 'ROLE',
+  RoleDesc: 'ROLE_DESC',
+  SearchMatch: 'SEARCH_MATCH'
+} as const;
 
+export type CharacterSort = typeof CharacterSort[keyof typeof CharacterSort];
 /** Character and staff submission categories, also used to filter by */
-export enum CharacterStaffSubmissionCategory {
+export const CharacterStaffSubmissionCategory = {
   /** Submissions that only change the image */
-  ImagesOnly = 'IMAGES_ONLY',
+  ImagesOnly: 'IMAGES_ONLY',
   /** Submissions with a note but no changes */
-  NoteOnly = 'NOTE_ONLY',
+  NoteOnly: 'NOTE_ONLY',
   /** Submissions with exactly one change */
-  SingleChange = 'SINGLE_CHANGE',
+  SingleChange: 'SINGLE_CHANGE',
   /** Submissions by users with 50+ accepted and a 90%+ acceptance rate */
-  TrustedSubmitter = 'TRUSTED_SUBMITTER'
-}
+  TrustedSubmitter: 'TRUSTED_SUBMITTER'
+} as const;
 
+export type CharacterStaffSubmissionCategory = typeof CharacterStaffSubmissionCategory[keyof typeof CharacterStaffSubmissionCategory];
 /** A submission for a character that features in an anime or manga */
 export type CharacterSubmission = {
+  __typename?: 'CharacterSubmission';
   /** Data Mod assigned to handle the submission */
   assignee: Maybe<User>;
   /** Filter categories the submission falls into */
@@ -470,6 +495,7 @@ export type CharacterSubmission = {
 };
 
 export type CharacterSubmissionConnection = {
+  __typename?: 'CharacterSubmissionConnection';
   edges: Maybe<Array<Maybe<CharacterSubmissionEdge>>>;
   nodes: Maybe<Array<Maybe<CharacterSubmission>>>;
   /** The pagination information */
@@ -478,6 +504,7 @@ export type CharacterSubmissionConnection = {
 
 /** CharacterSubmission connection edge */
 export type CharacterSubmissionEdge = {
+  __typename?: 'CharacterSubmissionEdge';
   node: Maybe<CharacterSubmission>;
   /** The characters role in the media */
   role: Maybe<CharacterRole>;
@@ -489,6 +516,7 @@ export type CharacterSubmissionEdge = {
 
 /** Notification for when a character submission is accepted, partially accepted, or rejected */
 export type CharacterSubmissionUpdateNotification = {
+  __typename?: 'CharacterSubmissionUpdateNotification';
   /** The character that was modified. */
   character: Maybe<Character>;
   /** The notification context text */
@@ -507,24 +535,28 @@ export type CharacterSubmissionUpdateNotification = {
 
 /** Deleted data type */
 export type Deleted = {
+  __typename?: 'Deleted';
   /** If an item has been successfully deleted */
   deleted: Maybe<Scalars['Boolean']['output']>;
 };
 
-export enum ExternalLinkMediaType {
-  Anime = 'ANIME',
-  Manga = 'MANGA',
-  Staff = 'STAFF'
-}
+export const ExternalLinkMediaType = {
+  Anime: 'ANIME',
+  Manga: 'MANGA',
+  Staff: 'STAFF'
+} as const;
 
-export enum ExternalLinkType {
-  Info = 'INFO',
-  Social = 'SOCIAL',
-  Streaming = 'STREAMING'
-}
+export type ExternalLinkMediaType = typeof ExternalLinkMediaType[keyof typeof ExternalLinkMediaType];
+export const ExternalLinkType = {
+  Info: 'INFO',
+  Social: 'SOCIAL',
+  Streaming: 'STREAMING'
+} as const;
 
+export type ExternalLinkType = typeof ExternalLinkType[keyof typeof ExternalLinkType];
 /** User's favourite anime, manga, characters, staff & studios */
 export type Favourites = {
+  __typename?: 'Favourites';
   /** Favourite anime */
   anime: Maybe<MediaConnection>;
   /** Favourite characters */
@@ -540,40 +572,41 @@ export type Favourites = {
 
 /** User's favourite anime, manga, characters, staff & studios */
 export type FavouritesAnimeArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** User's favourite anime, manga, characters, staff & studios */
 export type FavouritesCharactersArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** User's favourite anime, manga, characters, staff & studios */
 export type FavouritesMangaArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** User's favourite anime, manga, characters, staff & studios */
 export type FavouritesStaffArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** User's favourite anime, manga, characters, staff & studios */
 export type FavouritesStudiosArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** Notification for when a user accepts the authenticated user's request to follow them */
 export type FollowRequestAcceptedNotification = {
+  __typename?: 'FollowRequestAcceptedNotification';
   /** The notification context text */
   context: Maybe<Scalars['String']['output']>;
   /** The time the notification was created at */
@@ -590,12 +623,15 @@ export type FollowRequestAcceptedNotification = {
 
 /** Notification for when a user asks to follow the authenticated user */
 export type FollowRequestNotification = {
+  __typename?: 'FollowRequestNotification';
   /** The notification context text */
   context: Maybe<Scalars['String']['output']>;
   /** The time the notification was created at */
   createdAt: Maybe<Scalars['Int']['output']>;
   /** The id of the Notification */
   id: Scalars['Int']['output'];
+  /** The note sent with the request, while it is waiting for an answer */
+  note: Maybe<Scalars['String']['output']>;
   /** If the request is still waiting for an answer */
   pending: Maybe<Scalars['Boolean']['output']>;
   /** The type of notification */
@@ -608,6 +644,7 @@ export type FollowRequestNotification = {
 
 /** Notification for when the authenticated user is followed by another user */
 export type FollowingNotification = {
+  __typename?: 'FollowingNotification';
   /** The notification context text */
   context: Maybe<Scalars['String']['output']>;
   /** The time the notification was created at */
@@ -624,12 +661,14 @@ export type FollowingNotification = {
 
 /** User's format statistics */
 export type FormatStats = {
+  __typename?: 'FormatStats';
   amount: Maybe<Scalars['Int']['output']>;
   format: Maybe<MediaFormat>;
 };
 
 /** Date object that allows for incomplete date values (fuzzy) */
 export type FuzzyDate = {
+  __typename?: 'FuzzyDate';
   /** Numeric Day (24) */
   day: Maybe<Scalars['Int']['output']>;
   /** Numeric Month (3) */
@@ -641,15 +680,16 @@ export type FuzzyDate = {
 /** Date object that allows for incomplete date values (fuzzy) */
 export type FuzzyDateInput = {
   /** Numeric Day (24) */
-  day: InputMaybe<Scalars['Int']['input']>;
+  day?: InputMaybe<Scalars['Int']['input']>;
   /** Numeric Month (3) */
-  month: InputMaybe<Scalars['Int']['input']>;
+  month?: InputMaybe<Scalars['Int']['input']>;
   /** Numeric Year (2017) */
-  year: InputMaybe<Scalars['Int']['input']>;
+  year?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** User's genre statistics */
 export type GenreStats = {
+  __typename?: 'GenreStats';
   amount: Maybe<Scalars['Int']['output']>;
   genre: Maybe<Scalars['String']['output']>;
   meanScore: Maybe<Scalars['Int']['output']>;
@@ -659,6 +699,7 @@ export type GenreStats = {
 
 /** A height, height range, or initial height. A single height has equal min and max. */
 export type Height = {
+  __typename?: 'Height';
   /** The height when first introduced, if it changes later. Min and max are null when this is set. */
   initial: Maybe<HeightValue>;
   /** The highest height in the range */
@@ -670,15 +711,16 @@ export type Height = {
 /** A height (equal min and max), height range, or initial height */
 export type HeightInput = {
   /** The height when first introduced, if it changes later. Cannot be combined with min and max. */
-  initial: InputMaybe<HeightValueInput>;
+  initial?: InputMaybe<HeightValueInput>;
   /** The highest height in the range, required with min */
-  max: InputMaybe<HeightValueInput>;
+  max?: InputMaybe<HeightValueInput>;
   /** The lowest height in the range, required with max */
-  min: InputMaybe<HeightValueInput>;
+  min?: InputMaybe<HeightValueInput>;
 };
 
 /** A height in metric and imperial units */
 export type HeightValue = {
+  __typename?: 'HeightValue';
   /** Height in feet and inches, rounded to the nearest inch (5'7") */
   imperial: Maybe<Scalars['String']['output']>;
   /** Height in centimetres (169.5) */
@@ -693,6 +735,7 @@ export type HeightValueInput = {
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPage = {
+  __typename?: 'InternalPage';
   activities: Maybe<Array<Maybe<ActivityUnion>>>;
   activityReplies: Maybe<Array<Maybe<ActivityReply>>>;
   airingSchedules: Maybe<Array<Maybe<AiringSchedule>>>;
@@ -729,425 +772,428 @@ export type InternalPage = {
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageActivitiesArgs = {
-  createdAt: InputMaybe<Scalars['Int']['input']>;
-  createdAt_greater: InputMaybe<Scalars['Int']['input']>;
-  createdAt_lesser: InputMaybe<Scalars['Int']['input']>;
-  hasReplies: InputMaybe<Scalars['Boolean']['input']>;
-  hasRepliesOrTypeText: InputMaybe<Scalars['Boolean']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  isFollowing: InputMaybe<Scalars['Boolean']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId_not: InputMaybe<Scalars['Int']['input']>;
-  mediaId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  messengerId: InputMaybe<Scalars['Int']['input']>;
-  messengerId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  messengerId_not: InputMaybe<Scalars['Int']['input']>;
-  messengerId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  sort: InputMaybe<Array<InputMaybe<ActivitySort>>>;
-  type: InputMaybe<ActivityType>;
-  type_in: InputMaybe<Array<InputMaybe<ActivityType>>>;
-  type_not: InputMaybe<ActivityType>;
-  type_not_in: InputMaybe<Array<InputMaybe<ActivityType>>>;
-  userId: InputMaybe<Scalars['Int']['input']>;
-  userId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  userId_not: InputMaybe<Scalars['Int']['input']>;
-  userId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  createdAt?: InputMaybe<Scalars['Int']['input']>;
+  createdAt_greater?: InputMaybe<Scalars['Int']['input']>;
+  createdAt_lesser?: InputMaybe<Scalars['Int']['input']>;
+  hasReplies?: InputMaybe<Scalars['Boolean']['input']>;
+  hasRepliesOrTypeText?: InputMaybe<Scalars['Boolean']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  isFollowing?: InputMaybe<Scalars['Boolean']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId_not?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  messengerId?: InputMaybe<Scalars['Int']['input']>;
+  messengerId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  messengerId_not?: InputMaybe<Scalars['Int']['input']>;
+  messengerId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  sort?: InputMaybe<Array<InputMaybe<ActivitySort>>>;
+  type?: InputMaybe<ActivityType>;
+  type_in?: InputMaybe<Array<InputMaybe<ActivityType>>>;
+  type_not?: InputMaybe<ActivityType>;
+  type_not_in?: InputMaybe<Array<InputMaybe<ActivityType>>>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
+  userId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  userId_not?: InputMaybe<Scalars['Int']['input']>;
+  userId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageActivityRepliesArgs = {
-  activityId: InputMaybe<Scalars['Int']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
+  activityId?: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageAiringSchedulesArgs = {
-  airingAt: InputMaybe<Scalars['Int']['input']>;
-  airingAt_greater: InputMaybe<Scalars['Int']['input']>;
-  airingAt_lesser: InputMaybe<Scalars['Int']['input']>;
-  episode: InputMaybe<Scalars['Int']['input']>;
-  episode_greater: InputMaybe<Scalars['Int']['input']>;
-  episode_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  episode_lesser: InputMaybe<Scalars['Int']['input']>;
-  episode_not: InputMaybe<Scalars['Int']['input']>;
-  episode_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId_not: InputMaybe<Scalars['Int']['input']>;
-  mediaId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  notYetAired: InputMaybe<Scalars['Boolean']['input']>;
-  sort: InputMaybe<Array<InputMaybe<AiringSort>>>;
+  airingAt?: InputMaybe<Scalars['Int']['input']>;
+  airingAt_greater?: InputMaybe<Scalars['Int']['input']>;
+  airingAt_lesser?: InputMaybe<Scalars['Int']['input']>;
+  episode?: InputMaybe<Scalars['Int']['input']>;
+  episode_greater?: InputMaybe<Scalars['Int']['input']>;
+  episode_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  episode_lesser?: InputMaybe<Scalars['Int']['input']>;
+  episode_not?: InputMaybe<Scalars['Int']['input']>;
+  episode_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId_not?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  notYetAired?: InputMaybe<Scalars['Boolean']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<AiringSort>>>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageCharacterSubmissionsArgs = {
-  assigneeId: InputMaybe<Scalars['Int']['input']>;
-  characterId: InputMaybe<Scalars['Int']['input']>;
-  filter: InputMaybe<CharacterStaffSubmissionCategory>;
-  sort: InputMaybe<Array<InputMaybe<SubmissionSort>>>;
-  status: InputMaybe<SubmissionStatus>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  assigneeId?: InputMaybe<Scalars['Int']['input']>;
+  characterId?: InputMaybe<Scalars['Int']['input']>;
+  filter?: InputMaybe<CharacterStaffSubmissionCategory>;
+  sort?: InputMaybe<Array<InputMaybe<SubmissionSort>>>;
+  status?: InputMaybe<SubmissionStatus>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageCharactersArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  isBirthday: InputMaybe<Scalars['Boolean']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<CharacterSort>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  isBirthday?: InputMaybe<Scalars['Boolean']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<CharacterSort>>>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageFollowersArgs = {
-  sort: InputMaybe<Array<InputMaybe<UserSort>>>;
+  sort?: InputMaybe<Array<InputMaybe<UserSort>>>;
   userId: Scalars['Int']['input'];
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageFollowingArgs = {
-  sort: InputMaybe<Array<InputMaybe<UserSort>>>;
+  sort?: InputMaybe<Array<InputMaybe<UserSort>>>;
   userId: Scalars['Int']['input'];
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageLikesArgs = {
-  likeableId: InputMaybe<Scalars['Int']['input']>;
-  type: InputMaybe<LikeableType>;
+  likeableId?: InputMaybe<Scalars['Int']['input']>;
+  type?: InputMaybe<LikeableType>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageMediaArgs = {
-  averageScore: InputMaybe<Scalars['Int']['input']>;
-  averageScore_greater: InputMaybe<Scalars['Int']['input']>;
-  averageScore_lesser: InputMaybe<Scalars['Int']['input']>;
-  averageScore_not: InputMaybe<Scalars['Int']['input']>;
-  chapters: InputMaybe<Scalars['Int']['input']>;
-  chapters_greater: InputMaybe<Scalars['Int']['input']>;
-  chapters_lesser: InputMaybe<Scalars['Int']['input']>;
-  countryOfOrigin: InputMaybe<Scalars['CountryCode']['input']>;
-  countryOfOrigin_in: InputMaybe<Array<InputMaybe<Scalars['CountryCode']['input']>>>;
-  countryOfOrigin_not_in: InputMaybe<Array<InputMaybe<Scalars['CountryCode']['input']>>>;
-  duration: InputMaybe<Scalars['Int']['input']>;
-  duration_greater: InputMaybe<Scalars['Int']['input']>;
-  duration_lesser: InputMaybe<Scalars['Int']['input']>;
-  endDate: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  endDate_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  endDate_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  endDate_like: InputMaybe<Scalars['String']['input']>;
-  episodes: InputMaybe<Scalars['Int']['input']>;
-  episodes_greater: InputMaybe<Scalars['Int']['input']>;
-  episodes_lesser: InputMaybe<Scalars['Int']['input']>;
-  format: InputMaybe<MediaFormat>;
-  format_in: InputMaybe<Array<InputMaybe<MediaFormat>>>;
-  format_not: InputMaybe<MediaFormat>;
-  format_not_in: InputMaybe<Array<InputMaybe<MediaFormat>>>;
-  genre: InputMaybe<Scalars['String']['input']>;
-  genre_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  genre_not_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  idMal: InputMaybe<Scalars['Int']['input']>;
-  idMal_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  idMal_not: InputMaybe<Scalars['Int']['input']>;
-  idMal_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  isAdult: InputMaybe<Scalars['Boolean']['input']>;
-  isLicensed: InputMaybe<Scalars['Boolean']['input']>;
-  licensedBy: InputMaybe<Scalars['String']['input']>;
-  licensedById: InputMaybe<Scalars['Int']['input']>;
-  licensedById_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  licensedBy_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  minimumTagRank: InputMaybe<Scalars['Int']['input']>;
-  onList: InputMaybe<Scalars['Boolean']['input']>;
-  popularity: InputMaybe<Scalars['Int']['input']>;
-  popularity_greater: InputMaybe<Scalars['Int']['input']>;
-  popularity_lesser: InputMaybe<Scalars['Int']['input']>;
-  popularity_not: InputMaybe<Scalars['Int']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  season: InputMaybe<MediaSeason>;
-  seasonYear: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaSort>>>;
-  source: InputMaybe<MediaSource>;
-  source_in: InputMaybe<Array<InputMaybe<MediaSource>>>;
-  startDate: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startDate_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startDate_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startDate_like: InputMaybe<Scalars['String']['input']>;
-  status: InputMaybe<MediaStatus>;
-  status_in: InputMaybe<Array<InputMaybe<MediaStatus>>>;
-  status_not: InputMaybe<MediaStatus>;
-  status_not_in: InputMaybe<Array<InputMaybe<MediaStatus>>>;
-  tag: InputMaybe<Scalars['String']['input']>;
-  tagCategory: InputMaybe<Scalars['String']['input']>;
-  tagCategory_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  tagCategory_not_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  tag_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  tag_not_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  type: InputMaybe<MediaType>;
-  volumes: InputMaybe<Scalars['Int']['input']>;
-  volumes_greater: InputMaybe<Scalars['Int']['input']>;
-  volumes_lesser: InputMaybe<Scalars['Int']['input']>;
-  weightedScore: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_greater: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_lesser: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_not: InputMaybe<Scalars['Int']['input']>;
+  averageScore?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_greater?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_lesser?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_not?: InputMaybe<Scalars['Int']['input']>;
+  chapters?: InputMaybe<Scalars['Int']['input']>;
+  chapters_greater?: InputMaybe<Scalars['Int']['input']>;
+  chapters_lesser?: InputMaybe<Scalars['Int']['input']>;
+  countryOfOrigin?: InputMaybe<Scalars['CountryCode']['input']>;
+  countryOfOrigin_in?: InputMaybe<Array<InputMaybe<Scalars['CountryCode']['input']>>>;
+  countryOfOrigin_not_in?: InputMaybe<Array<InputMaybe<Scalars['CountryCode']['input']>>>;
+  duration?: InputMaybe<Scalars['Int']['input']>;
+  duration_greater?: InputMaybe<Scalars['Int']['input']>;
+  duration_lesser?: InputMaybe<Scalars['Int']['input']>;
+  endDate?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  endDate_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  endDate_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  endDate_like?: InputMaybe<Scalars['String']['input']>;
+  episodes?: InputMaybe<Scalars['Int']['input']>;
+  episodes_greater?: InputMaybe<Scalars['Int']['input']>;
+  episodes_lesser?: InputMaybe<Scalars['Int']['input']>;
+  format?: InputMaybe<MediaFormat>;
+  format_in?: InputMaybe<Array<InputMaybe<MediaFormat>>>;
+  format_not?: InputMaybe<MediaFormat>;
+  format_not_in?: InputMaybe<Array<InputMaybe<MediaFormat>>>;
+  genre?: InputMaybe<Scalars['String']['input']>;
+  genre_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  genre_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  idMal?: InputMaybe<Scalars['Int']['input']>;
+  idMal_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  idMal_not?: InputMaybe<Scalars['Int']['input']>;
+  idMal_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  isAdult?: InputMaybe<Scalars['Boolean']['input']>;
+  isLicensed?: InputMaybe<Scalars['Boolean']['input']>;
+  licensedBy?: InputMaybe<Scalars['String']['input']>;
+  licensedById?: InputMaybe<Scalars['Int']['input']>;
+  licensedById_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  licensedBy_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  minimumTagRank?: InputMaybe<Scalars['Int']['input']>;
+  onList?: InputMaybe<Scalars['Boolean']['input']>;
+  popularity?: InputMaybe<Scalars['Int']['input']>;
+  popularity_greater?: InputMaybe<Scalars['Int']['input']>;
+  popularity_lesser?: InputMaybe<Scalars['Int']['input']>;
+  popularity_not?: InputMaybe<Scalars['Int']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  season?: InputMaybe<MediaSeason>;
+  seasonYear?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaSort>>>;
+  source?: InputMaybe<MediaSource>;
+  source_in?: InputMaybe<Array<InputMaybe<MediaSource>>>;
+  startDate?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startDate_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startDate_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startDate_like?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<MediaStatus>;
+  status_in?: InputMaybe<Array<InputMaybe<MediaStatus>>>;
+  status_not?: InputMaybe<MediaStatus>;
+  status_not_in?: InputMaybe<Array<InputMaybe<MediaStatus>>>;
+  tag?: InputMaybe<Scalars['String']['input']>;
+  tagCategory?: InputMaybe<Scalars['String']['input']>;
+  tagCategory_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  tagCategory_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  tag_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  tag_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  type?: InputMaybe<MediaType>;
+  volumes?: InputMaybe<Scalars['Int']['input']>;
+  volumes_greater?: InputMaybe<Scalars['Int']['input']>;
+  volumes_lesser?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_greater?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_lesser?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_not?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageMediaListArgs = {
-  compareWithAuthList: InputMaybe<Scalars['Boolean']['input']>;
-  completedAt: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  completedAt_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  completedAt_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  completedAt_like: InputMaybe<Scalars['String']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  isFollowing: InputMaybe<Scalars['Boolean']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  notes: InputMaybe<Scalars['String']['input']>;
-  notes_like: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaListSort>>>;
-  startedAt: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startedAt_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startedAt_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startedAt_like: InputMaybe<Scalars['String']['input']>;
-  status: InputMaybe<MediaListStatus>;
-  status_in: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
-  status_not: InputMaybe<MediaListStatus>;
-  status_not_in: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
-  type: InputMaybe<MediaType>;
-  userId: InputMaybe<Scalars['Int']['input']>;
-  userId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  userName: InputMaybe<Scalars['String']['input']>;
+  compareWithAuthList?: InputMaybe<Scalars['Boolean']['input']>;
+  completedAt?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  completedAt_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  completedAt_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  completedAt_like?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  isFollowing?: InputMaybe<Scalars['Boolean']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  notes?: InputMaybe<Scalars['String']['input']>;
+  notes_like?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaListSort>>>;
+  startedAt?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startedAt_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startedAt_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startedAt_like?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<MediaListStatus>;
+  status_in?: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
+  status_not?: InputMaybe<MediaListStatus>;
+  status_not_in?: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
+  type?: InputMaybe<MediaType>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
+  userId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  userName?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageMediaSubmissionsArgs = {
-  assigneeId: InputMaybe<Scalars['Int']['input']>;
-  filter: InputMaybe<MediaSubmissionCategory>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<SubmissionSort>>>;
-  status: InputMaybe<SubmissionStatus>;
-  submissionId: InputMaybe<Scalars['Int']['input']>;
-  type: InputMaybe<MediaType>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  assigneeId?: InputMaybe<Scalars['Int']['input']>;
+  filter?: InputMaybe<MediaSubmissionCategory>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<SubmissionSort>>>;
+  status?: InputMaybe<SubmissionStatus>;
+  submissionId?: InputMaybe<Scalars['Int']['input']>;
+  type?: InputMaybe<MediaType>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageMediaTrendsArgs = {
-  averageScore: InputMaybe<Scalars['Int']['input']>;
-  averageScore_greater: InputMaybe<Scalars['Int']['input']>;
-  averageScore_lesser: InputMaybe<Scalars['Int']['input']>;
-  averageScore_not: InputMaybe<Scalars['Int']['input']>;
-  date: InputMaybe<Scalars['Int']['input']>;
-  date_greater: InputMaybe<Scalars['Int']['input']>;
-  date_lesser: InputMaybe<Scalars['Int']['input']>;
-  episode: InputMaybe<Scalars['Int']['input']>;
-  episode_greater: InputMaybe<Scalars['Int']['input']>;
-  episode_lesser: InputMaybe<Scalars['Int']['input']>;
-  episode_not: InputMaybe<Scalars['Int']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId_not: InputMaybe<Scalars['Int']['input']>;
-  mediaId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  popularity: InputMaybe<Scalars['Int']['input']>;
-  popularity_greater: InputMaybe<Scalars['Int']['input']>;
-  popularity_lesser: InputMaybe<Scalars['Int']['input']>;
-  popularity_not: InputMaybe<Scalars['Int']['input']>;
-  releasing: InputMaybe<Scalars['Boolean']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaTrendSort>>>;
-  trending: InputMaybe<Scalars['Int']['input']>;
-  trending_greater: InputMaybe<Scalars['Int']['input']>;
-  trending_lesser: InputMaybe<Scalars['Int']['input']>;
-  trending_not: InputMaybe<Scalars['Int']['input']>;
-  weightedScore: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_greater: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_lesser: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_not: InputMaybe<Scalars['Int']['input']>;
+  averageScore?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_greater?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_lesser?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_not?: InputMaybe<Scalars['Int']['input']>;
+  date?: InputMaybe<Scalars['Int']['input']>;
+  date_greater?: InputMaybe<Scalars['Int']['input']>;
+  date_lesser?: InputMaybe<Scalars['Int']['input']>;
+  episode?: InputMaybe<Scalars['Int']['input']>;
+  episode_greater?: InputMaybe<Scalars['Int']['input']>;
+  episode_lesser?: InputMaybe<Scalars['Int']['input']>;
+  episode_not?: InputMaybe<Scalars['Int']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId_not?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  popularity?: InputMaybe<Scalars['Int']['input']>;
+  popularity_greater?: InputMaybe<Scalars['Int']['input']>;
+  popularity_lesser?: InputMaybe<Scalars['Int']['input']>;
+  popularity_not?: InputMaybe<Scalars['Int']['input']>;
+  releasing?: InputMaybe<Scalars['Boolean']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaTrendSort>>>;
+  trending?: InputMaybe<Scalars['Int']['input']>;
+  trending_greater?: InputMaybe<Scalars['Int']['input']>;
+  trending_lesser?: InputMaybe<Scalars['Int']['input']>;
+  trending_not?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_greater?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_lesser?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_not?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageModActionsArgs = {
-  modId: InputMaybe<Scalars['Int']['input']>;
-  modId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  modId_not: InputMaybe<Scalars['Int']['input']>;
-  modId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  modId?: InputMaybe<Scalars['Int']['input']>;
+  modId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  modId_not?: InputMaybe<Scalars['Int']['input']>;
+  modId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageMutualFollowersArgs = {
-  sort: InputMaybe<Array<InputMaybe<UserSort>>>;
+  sort?: InputMaybe<Array<InputMaybe<UserSort>>>;
   userId: Scalars['Int']['input'];
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageNotificationsArgs = {
-  resetNotificationCount: InputMaybe<Scalars['Boolean']['input']>;
-  type: InputMaybe<NotificationType>;
-  type_in: InputMaybe<Array<InputMaybe<NotificationType>>>;
+  resetNotificationCount?: InputMaybe<Scalars['Boolean']['input']>;
+  type?: InputMaybe<NotificationType>;
+  type_in?: InputMaybe<Array<InputMaybe<NotificationType>>>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageRecentlyRepliedActivitiesArgs = {
-  userId: InputMaybe<Scalars['Int']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageRecommendationsArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaRecommendationId: InputMaybe<Scalars['Int']['input']>;
-  onList: InputMaybe<Scalars['Boolean']['input']>;
-  rating: InputMaybe<Scalars['Int']['input']>;
-  rating_greater: InputMaybe<Scalars['Int']['input']>;
-  rating_lesser: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<RecommendationSort>>>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaRecommendationId?: InputMaybe<Scalars['Int']['input']>;
+  onList?: InputMaybe<Scalars['Boolean']['input']>;
+  rating?: InputMaybe<Scalars['Int']['input']>;
+  rating_greater?: InputMaybe<Scalars['Int']['input']>;
+  rating_lesser?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<RecommendationSort>>>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageReportsArgs = {
-  reportedId: InputMaybe<Scalars['Int']['input']>;
-  reporterId: InputMaybe<Scalars['Int']['input']>;
+  reportedId?: InputMaybe<Scalars['Int']['input']>;
+  reporterId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageReviewsArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaType: InputMaybe<MediaType>;
-  sort: InputMaybe<Array<InputMaybe<ReviewSort>>>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaType?: InputMaybe<MediaType>;
+  sort?: InputMaybe<Array<InputMaybe<ReviewSort>>>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageRevisionHistoryArgs = {
-  characterId: InputMaybe<Scalars['Int']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  staffId: InputMaybe<Scalars['Int']['input']>;
-  studioId: InputMaybe<Scalars['Int']['input']>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  characterId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  staffId?: InputMaybe<Scalars['Int']['input']>;
+  studioId?: InputMaybe<Scalars['Int']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageStaffArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  isBirthday: InputMaybe<Scalars['Boolean']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<StaffSort>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  isBirthday?: InputMaybe<Scalars['Boolean']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<StaffSort>>>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageStaffSubmissionsArgs = {
-  assigneeId: InputMaybe<Scalars['Int']['input']>;
-  filter: InputMaybe<CharacterStaffSubmissionCategory>;
-  sort: InputMaybe<Array<InputMaybe<SubmissionSort>>>;
-  staffId: InputMaybe<Scalars['Int']['input']>;
-  status: InputMaybe<SubmissionStatus>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  assigneeId?: InputMaybe<Scalars['Int']['input']>;
+  filter?: InputMaybe<CharacterStaffSubmissionCategory>;
+  sort?: InputMaybe<Array<InputMaybe<SubmissionSort>>>;
+  staffId?: InputMaybe<Scalars['Int']['input']>;
+  status?: InputMaybe<SubmissionStatus>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageStudiosArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<StudioSort>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<StudioSort>>>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageThreadCommentsArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<ThreadCommentSort>>>;
-  threadId: InputMaybe<Scalars['Int']['input']>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<ThreadCommentSort>>>;
+  threadId?: InputMaybe<Scalars['Int']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageThreadsArgs = {
-  categoryId: InputMaybe<Scalars['Int']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaCategoryId: InputMaybe<Scalars['Int']['input']>;
-  replyUserId: InputMaybe<Scalars['Int']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<ThreadSort>>>;
-  subscribed: InputMaybe<Scalars['Boolean']['input']>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  categoryId?: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaCategoryId?: InputMaybe<Scalars['Int']['input']>;
+  replyUserId?: InputMaybe<Scalars['Int']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<ThreadSort>>>;
+  subscribed?: InputMaybe<Scalars['Boolean']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageUserBlockSearchArgs = {
-  search: InputMaybe<Scalars['String']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type InternalPageUsersArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  isModerator: InputMaybe<Scalars['Boolean']['input']>;
-  name: InputMaybe<Scalars['String']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserSort>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  isModerator?: InputMaybe<Scalars['Boolean']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserSort>>>;
 };
 
 /** Types that can be liked */
-export enum LikeableType {
-  Activity = 'ACTIVITY',
-  ActivityReply = 'ACTIVITY_REPLY',
-  Thread = 'THREAD',
-  ThreadComment = 'THREAD_COMMENT'
-}
+export const LikeableType = {
+  Activity: 'ACTIVITY',
+  ActivityReply: 'ACTIVITY_REPLY',
+  Thread: 'THREAD',
+  ThreadComment: 'THREAD_COMMENT'
+} as const;
 
+export type LikeableType = typeof LikeableType[keyof typeof LikeableType];
 /** Likeable union type */
 export type LikeableUnion = ActivityReply | ListActivity | MessageActivity | TextActivity | Thread | ThreadComment;
 
 /** User list activity (anime & manga updates) */
 export type ListActivity = {
+  __typename?: 'ListActivity';
   /** The time the activity was created at */
   createdAt: Scalars['Int']['output'];
   /** The id of the activity */
@@ -1185,23 +1231,26 @@ export type ListActivity = {
 };
 
 export type ListActivityOption = {
+  __typename?: 'ListActivityOption';
   disabled: Maybe<Scalars['Boolean']['output']>;
   type: Maybe<MediaListStatus>;
 };
 
 export type ListActivityOptionInput = {
-  disabled: InputMaybe<Scalars['Boolean']['input']>;
-  type: InputMaybe<MediaListStatus>;
+  disabled?: InputMaybe<Scalars['Boolean']['input']>;
+  type?: InputMaybe<MediaListStatus>;
 };
 
 /** User's list score statistics */
 export type ListScoreStats = {
+  __typename?: 'ListScoreStats';
   meanScore: Maybe<Scalars['Int']['output']>;
   standardDeviation: Maybe<Scalars['Int']['output']>;
 };
 
 /** Anime or Manga */
 export type Media = {
+  __typename?: 'Media';
   /** The media's entire airing schedule */
   airingSchedule: Maybe<AiringScheduleConnection>;
   /** If the media should have forum thread automatically created for it on airing episode release */
@@ -1267,6 +1316,8 @@ export type Media = {
   nextAiringEpisode: Maybe<AiringSchedule>;
   /** The number of users with the media on their list */
   popularity: Maybe<Scalars['Int']['output']>;
+  /** The media's most recently aired episode airing schedule */
+  previousAiringEpisode: Maybe<AiringSchedule>;
   /** The ranking of the media in a particular time span and format compared to other media */
   rankings: Maybe<Array<Maybe<MediaRank>>>;
   /** User recommendations for similar media */
@@ -1324,81 +1375,82 @@ export type Media = {
 
 /** Anime or Manga */
 export type MediaAiringScheduleArgs = {
-  notYetAired: InputMaybe<Scalars['Boolean']['input']>;
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
+  notYetAired?: InputMaybe<Scalars['Boolean']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Anime or Manga */
 export type MediaCharactersArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  role: InputMaybe<CharacterRole>;
-  sort: InputMaybe<Array<InputMaybe<CharacterSort>>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  role?: InputMaybe<CharacterRole>;
+  sort?: InputMaybe<Array<InputMaybe<CharacterSort>>>;
 };
 
 
 /** Anime or Manga */
 export type MediaDescriptionArgs = {
-  asHtml: InputMaybe<Scalars['Boolean']['input']>;
+  asHtml?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
 /** Anime or Manga */
 export type MediaRecommendationsArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<RecommendationSort>>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<RecommendationSort>>>;
 };
 
 
 /** Anime or Manga */
 export type MediaReviewsArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<ReviewSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<ReviewSort>>>;
 };
 
 
 /** Anime or Manga */
 export type MediaSourceArgs = {
-  version: InputMaybe<Scalars['Int']['input']>;
+  version?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Anime or Manga */
 export type MediaStaffArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<StaffSort>>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<StaffSort>>>;
 };
 
 
 /** Anime or Manga */
 export type MediaStatusArgs = {
-  version: InputMaybe<Scalars['Int']['input']>;
+  version?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Anime or Manga */
 export type MediaStudiosArgs = {
-  isMain: InputMaybe<Scalars['Boolean']['input']>;
-  sort: InputMaybe<Array<InputMaybe<StudioSort>>>;
+  isMain?: InputMaybe<Scalars['Boolean']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<StudioSort>>>;
 };
 
 
 /** Anime or Manga */
 export type MediaTrendsArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  releasing: InputMaybe<Scalars['Boolean']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaTrendSort>>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  releasing?: InputMaybe<Scalars['Boolean']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaTrendSort>>>;
 };
 
 /** Internal - Media characters separated */
 export type MediaCharacter = {
+  __typename?: 'MediaCharacter';
   /** The characters in the media voiced by the parent actor */
   character: Maybe<Character>;
   /** Media specific character name */
@@ -1414,6 +1466,7 @@ export type MediaCharacter = {
 };
 
 export type MediaConnection = {
+  __typename?: 'MediaConnection';
   edges: Maybe<Array<Maybe<MediaEdge>>>;
   nodes: Maybe<Array<Maybe<Media>>>;
   /** The pagination information */
@@ -1421,6 +1474,7 @@ export type MediaConnection = {
 };
 
 export type MediaCoverImage = {
+  __typename?: 'MediaCoverImage';
   /** Average #hex color of cover image */
   color: Maybe<Scalars['String']['output']>;
   /** The cover image url of the media at its largest size. If this size isn't available, large will be provided instead. */
@@ -1433,6 +1487,7 @@ export type MediaCoverImage = {
 
 /** Notification for when a media entry's data was changed in a significant way impacting users' list tracking */
 export type MediaDataChangeNotification = {
+  __typename?: 'MediaDataChangeNotification';
   /** The reason for the media data change */
   context: Maybe<Scalars['String']['output']>;
   /** The time the notification was created at */
@@ -1451,6 +1506,7 @@ export type MediaDataChangeNotification = {
 
 /** Notification for when a media tracked in a user's list is deleted from the site */
 export type MediaDeletionNotification = {
+  __typename?: 'MediaDeletionNotification';
   /** The reason for the media deletion */
   context: Maybe<Scalars['String']['output']>;
   /** The time the notification was created at */
@@ -1467,6 +1523,7 @@ export type MediaDeletionNotification = {
 
 /** Media connection edge */
 export type MediaEdge = {
+  __typename?: 'MediaEdge';
   /** Media specific character name */
   characterName: Maybe<Scalars['String']['output']>;
   /** The characters role in the media */
@@ -1497,25 +1554,26 @@ export type MediaEdge = {
 
 /** Media connection edge */
 export type MediaEdgeRelationTypeArgs = {
-  version: InputMaybe<Scalars['Int']['input']>;
+  version?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Media connection edge */
 export type MediaEdgeVoiceActorRolesArgs = {
-  language: InputMaybe<StaffLanguage>;
-  sort: InputMaybe<Array<InputMaybe<StaffSort>>>;
+  language?: InputMaybe<StaffLanguage>;
+  sort?: InputMaybe<Array<InputMaybe<StaffSort>>>;
 };
 
 
 /** Media connection edge */
 export type MediaEdgeVoiceActorsArgs = {
-  language: InputMaybe<StaffLanguage>;
-  sort: InputMaybe<Array<InputMaybe<StaffSort>>>;
+  language?: InputMaybe<StaffLanguage>;
+  sort?: InputMaybe<Array<InputMaybe<StaffSort>>>;
 };
 
 /** An external link to another site related to the media or staff member */
 export type MediaExternalLink = {
+  __typename?: 'MediaExternalLink';
   color: Maybe<Scalars['String']['output']>;
   /** The icon image url of the site. Not available for all links. Transparent PNG 64x64 */
   icon: Maybe<Scalars['String']['output']>;
@@ -1545,31 +1603,33 @@ export type MediaExternalLinkInput = {
 };
 
 /** The format the media was released in */
-export enum MediaFormat {
+export const MediaFormat = {
   /** Professionally published manga with more than one chapter */
-  Manga = 'MANGA',
+  Manga: 'MANGA',
   /** Anime movies with a theatrical release */
-  Movie = 'MOVIE',
+  Movie: 'MOVIE',
   /** Short anime released as a music video */
-  Music = 'MUSIC',
+  Music: 'MUSIC',
   /** Written books released as a series of light novels */
-  Novel = 'NOVEL',
+  Novel: 'NOVEL',
   /** (Original Net Animation) Anime that have been originally released online or are only available through streaming services. */
-  Ona = 'ONA',
+  Ona: 'ONA',
   /** Manga with just one chapter */
-  OneShot = 'ONE_SHOT',
+  OneShot: 'ONE_SHOT',
   /** (Original Video Animation) Anime that have been released directly on DVD/Blu-ray without originally going through a theatrical release or television broadcast */
-  Ova = 'OVA',
+  Ova: 'OVA',
   /** Special episodes that have been included in DVD/Blu-ray releases, picture dramas, pilots, etc */
-  Special = 'SPECIAL',
+  Special: 'SPECIAL',
   /** Anime broadcast on television */
-  Tv = 'TV',
+  Tv: 'TV',
   /** Anime which are under 15 minutes in length and broadcast on television */
-  TvShort = 'TV_SHORT'
-}
+  TvShort: 'TV_SHORT'
+} as const;
 
+export type MediaFormat = typeof MediaFormat[keyof typeof MediaFormat];
 /** List of anime or manga */
 export type MediaList = {
+  __typename?: 'MediaList';
   /** Map of advanced scores with name keys */
   advancedScores: Maybe<Scalars['Json']['output']>;
   /** When the entry was completed by the user */
@@ -1613,17 +1673,18 @@ export type MediaList = {
 
 /** List of anime or manga */
 export type MediaListCustomListsArgs = {
-  asArray: InputMaybe<Scalars['Boolean']['input']>;
+  asArray?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
 /** List of anime or manga */
 export type MediaListScoreArgs = {
-  format: InputMaybe<ScoreFormat>;
+  format?: InputMaybe<ScoreFormat>;
 };
 
 /** List of anime or manga */
 export type MediaListCollection = {
+  __typename?: 'MediaListCollection';
   /**
    * A map of media list entry arrays grouped by custom lists
    * @deprecated Not GraphQL spec compliant, use lists field instead.
@@ -1645,17 +1706,18 @@ export type MediaListCollection = {
 
 /** List of anime or manga */
 export type MediaListCollectionCustomListsArgs = {
-  asArray: InputMaybe<Scalars['Boolean']['input']>;
+  asArray?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
 /** List of anime or manga */
 export type MediaListCollectionStatusListsArgs = {
-  asArray: InputMaybe<Scalars['Boolean']['input']>;
+  asArray?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 /** List group of anime or manga entries */
 export type MediaListGroup = {
+  __typename?: 'MediaListGroup';
   /** Media list entries */
   entries: Maybe<Array<Maybe<MediaList>>>;
   isCustomList: Maybe<Scalars['Boolean']['output']>;
@@ -1666,6 +1728,7 @@ export type MediaListGroup = {
 
 /** A user's list options */
 export type MediaListOptions = {
+  __typename?: 'MediaListOptions';
   /** The user's anime list options */
   animeList: Maybe<MediaListTypeOptions>;
   /** The user's manga list options */
@@ -1691,71 +1754,74 @@ export type MediaListOptions = {
 /** A user's list options for anime or manga lists */
 export type MediaListOptionsInput = {
   /** The names of the user's advanced scoring sections */
-  advancedScoring: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  advancedScoring?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** If advanced scoring is enabled */
-  advancedScoringEnabled: InputMaybe<Scalars['Boolean']['input']>;
-  /** The names of the user's custom lists */
-  customLists: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  advancedScoringEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  /** The names of the user's custom lists. Entries stay with each position unless the existing names are only reordered, so rename and reorder lists in separate requests. Use DeleteCustomList to remove a list. */
+  customLists?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** The order each list should be displayed in */
-  sectionOrder: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  sectionOrder?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** If the completed sections of the list should be separated by format */
-  splitCompletedSectionByFormat: InputMaybe<Scalars['Boolean']['input']>;
+  splitCompletedSectionByFormat?: InputMaybe<Scalars['Boolean']['input']>;
   /** list theme */
-  theme: InputMaybe<Scalars['String']['input']>;
+  theme?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Media list sort enums */
-export enum MediaListSort {
-  AddedTime = 'ADDED_TIME',
-  AddedTimeDesc = 'ADDED_TIME_DESC',
-  FinishedOn = 'FINISHED_ON',
-  FinishedOnDesc = 'FINISHED_ON_DESC',
-  MediaId = 'MEDIA_ID',
-  MediaIdDesc = 'MEDIA_ID_DESC',
-  MediaPopularity = 'MEDIA_POPULARITY',
-  MediaPopularityDesc = 'MEDIA_POPULARITY_DESC',
-  MediaTitleEnglish = 'MEDIA_TITLE_ENGLISH',
-  MediaTitleEnglishDesc = 'MEDIA_TITLE_ENGLISH_DESC',
-  MediaTitleNative = 'MEDIA_TITLE_NATIVE',
-  MediaTitleNativeDesc = 'MEDIA_TITLE_NATIVE_DESC',
-  MediaTitleRomaji = 'MEDIA_TITLE_ROMAJI',
-  MediaTitleRomajiDesc = 'MEDIA_TITLE_ROMAJI_DESC',
-  Priority = 'PRIORITY',
-  PriorityDesc = 'PRIORITY_DESC',
-  Progress = 'PROGRESS',
-  ProgressDesc = 'PROGRESS_DESC',
-  ProgressVolumes = 'PROGRESS_VOLUMES',
-  ProgressVolumesDesc = 'PROGRESS_VOLUMES_DESC',
-  Repeat = 'REPEAT',
-  RepeatDesc = 'REPEAT_DESC',
-  Score = 'SCORE',
-  ScoreDesc = 'SCORE_DESC',
-  StartedOn = 'STARTED_ON',
-  StartedOnDesc = 'STARTED_ON_DESC',
-  Status = 'STATUS',
-  StatusDesc = 'STATUS_DESC',
-  UpdatedTime = 'UPDATED_TIME',
-  UpdatedTimeDesc = 'UPDATED_TIME_DESC'
-}
+export const MediaListSort = {
+  AddedTime: 'ADDED_TIME',
+  AddedTimeDesc: 'ADDED_TIME_DESC',
+  FinishedOn: 'FINISHED_ON',
+  FinishedOnDesc: 'FINISHED_ON_DESC',
+  MediaId: 'MEDIA_ID',
+  MediaIdDesc: 'MEDIA_ID_DESC',
+  MediaPopularity: 'MEDIA_POPULARITY',
+  MediaPopularityDesc: 'MEDIA_POPULARITY_DESC',
+  MediaTitleEnglish: 'MEDIA_TITLE_ENGLISH',
+  MediaTitleEnglishDesc: 'MEDIA_TITLE_ENGLISH_DESC',
+  MediaTitleNative: 'MEDIA_TITLE_NATIVE',
+  MediaTitleNativeDesc: 'MEDIA_TITLE_NATIVE_DESC',
+  MediaTitleRomaji: 'MEDIA_TITLE_ROMAJI',
+  MediaTitleRomajiDesc: 'MEDIA_TITLE_ROMAJI_DESC',
+  Priority: 'PRIORITY',
+  PriorityDesc: 'PRIORITY_DESC',
+  Progress: 'PROGRESS',
+  ProgressDesc: 'PROGRESS_DESC',
+  ProgressVolumes: 'PROGRESS_VOLUMES',
+  ProgressVolumesDesc: 'PROGRESS_VOLUMES_DESC',
+  Repeat: 'REPEAT',
+  RepeatDesc: 'REPEAT_DESC',
+  Score: 'SCORE',
+  ScoreDesc: 'SCORE_DESC',
+  StartedOn: 'STARTED_ON',
+  StartedOnDesc: 'STARTED_ON_DESC',
+  Status: 'STATUS',
+  StatusDesc: 'STATUS_DESC',
+  UpdatedTime: 'UPDATED_TIME',
+  UpdatedTimeDesc: 'UPDATED_TIME_DESC'
+} as const;
 
+export type MediaListSort = typeof MediaListSort[keyof typeof MediaListSort];
 /** Media list watching/reading status enum. */
-export enum MediaListStatus {
+export const MediaListStatus = {
   /** Finished watching/reading */
-  Completed = 'COMPLETED',
+  Completed: 'COMPLETED',
   /** Currently watching/reading */
-  Current = 'CURRENT',
+  Current: 'CURRENT',
   /** Stopped watching/reading before completing */
-  Dropped = 'DROPPED',
+  Dropped: 'DROPPED',
   /** Paused watching/reading */
-  Paused = 'PAUSED',
+  Paused: 'PAUSED',
   /** Planning to watch/read */
-  Planning = 'PLANNING',
+  Planning: 'PLANNING',
   /** Re-watching/reading */
-  Repeating = 'REPEATING'
-}
+  Repeating: 'REPEATING'
+} as const;
 
+export type MediaListStatus = typeof MediaListStatus[keyof typeof MediaListStatus];
 /** A user's list options for anime or manga lists */
 export type MediaListTypeOptions = {
+  __typename?: 'MediaListTypeOptions';
   /** The names of the user's advanced scoring sections */
   advancedScoring: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   /** If advanced scoring is enabled */
@@ -1775,6 +1841,7 @@ export type MediaListTypeOptions = {
 
 /** Notification for when a media entry is merged into another for a user who had it on their list */
 export type MediaMergeNotification = {
+  __typename?: 'MediaMergeNotification';
   /** The reason for the media data change */
   context: Maybe<Scalars['String']['output']>;
   /** The time the notification was created at */
@@ -1795,6 +1862,7 @@ export type MediaMergeNotification = {
 
 /** The ranking of a media in a particular time span and format compared to other media */
 export type MediaRank = {
+  __typename?: 'MediaRank';
   /** If the ranking is based on all time instead of a season/year */
   allTime: Maybe<Scalars['Boolean']['output']>;
   /** String that gives context to the ranking type and time span */
@@ -1814,133 +1882,139 @@ export type MediaRank = {
 };
 
 /** The type of ranking */
-export enum MediaRankType {
+export const MediaRankType = {
   /** Ranking is based on the media's popularity */
-  Popular = 'POPULAR',
+  Popular: 'POPULAR',
   /** Ranking is based on the media's ratings/score */
-  Rated = 'RATED'
-}
+  Rated: 'RATED'
+} as const;
 
+export type MediaRankType = typeof MediaRankType[keyof typeof MediaRankType];
 /** Type of relation media has to its parent. */
-export enum MediaRelation {
+export const MediaRelation = {
   /** An adaption of this media into a different format */
-  Adaptation = 'ADAPTATION',
+  Adaptation: 'ADAPTATION',
   /** An alternative version of the same media */
-  Alternative = 'ALTERNATIVE',
+  Alternative: 'ALTERNATIVE',
   /** Shares at least 1 character */
-  Character = 'CHARACTER',
+  Character: 'CHARACTER',
   /** Version 2 only. */
-  Compilation = 'COMPILATION',
+  Compilation: 'COMPILATION',
   /** Version 2 only. */
-  Contains = 'CONTAINS',
+  Contains: 'CONTAINS',
   /** Other */
-  Other = 'OTHER',
+  Other: 'OTHER',
   /** The media a side story is from */
-  Parent = 'PARENT',
+  Parent: 'PARENT',
   /** Released before the relation */
-  Prequel = 'PREQUEL',
+  Prequel: 'PREQUEL',
   /** Version 3 only. The media is set in the same universe as another media */
-  SameUniverse = 'SAME_UNIVERSE',
+  SameUniverse: 'SAME_UNIVERSE',
   /** Released after the relation */
-  Sequel = 'SEQUEL',
+  Sequel: 'SEQUEL',
   /** A side story of the parent media */
-  SideStory = 'SIDE_STORY',
+  SideStory: 'SIDE_STORY',
   /** Version 2 only. The source material the media was adapted from */
-  Source = 'SOURCE',
+  Source: 'SOURCE',
   /** An alternative version of the media with a different primary focus */
-  SpinOff = 'SPIN_OFF',
+  SpinOff: 'SPIN_OFF',
   /** A shortened and summarized version */
-  Summary = 'SUMMARY'
-}
+  Summary: 'SUMMARY'
+} as const;
 
-export enum MediaSeason {
+export type MediaRelation = typeof MediaRelation[keyof typeof MediaRelation];
+export const MediaSeason = {
   /** Predominantly started airing between October and November */
-  Fall = 'FALL',
+  Fall: 'FALL',
   /** Predominantly started airing between April and June */
-  Spring = 'SPRING',
+  Spring: 'SPRING',
   /** Predominantly started airing between July and September */
-  Summer = 'SUMMER',
+  Summer: 'SUMMER',
   /** Predominantly started airing between January and March */
-  Winter = 'WINTER'
-}
+  Winter: 'WINTER'
+} as const;
 
+export type MediaSeason = typeof MediaSeason[keyof typeof MediaSeason];
 /** Media sort enums */
-export enum MediaSort {
-  Chapters = 'CHAPTERS',
-  ChaptersDesc = 'CHAPTERS_DESC',
-  Duration = 'DURATION',
-  DurationDesc = 'DURATION_DESC',
-  EndDate = 'END_DATE',
-  EndDateDesc = 'END_DATE_DESC',
-  Episodes = 'EPISODES',
-  EpisodesDesc = 'EPISODES_DESC',
-  Favourites = 'FAVOURITES',
-  FavouritesDesc = 'FAVOURITES_DESC',
-  Format = 'FORMAT',
-  FormatDesc = 'FORMAT_DESC',
-  Id = 'ID',
-  IdDesc = 'ID_DESC',
-  Popularity = 'POPULARITY',
-  PopularityDesc = 'POPULARITY_DESC',
-  Score = 'SCORE',
-  ScoreDesc = 'SCORE_DESC',
-  SearchMatch = 'SEARCH_MATCH',
-  StartDate = 'START_DATE',
-  StartDateDesc = 'START_DATE_DESC',
-  Status = 'STATUS',
-  StatusDesc = 'STATUS_DESC',
-  TitleEnglish = 'TITLE_ENGLISH',
-  TitleEnglishDesc = 'TITLE_ENGLISH_DESC',
-  TitleNative = 'TITLE_NATIVE',
-  TitleNativeDesc = 'TITLE_NATIVE_DESC',
-  TitleRomaji = 'TITLE_ROMAJI',
-  TitleRomajiDesc = 'TITLE_ROMAJI_DESC',
-  Trending = 'TRENDING',
-  TrendingDesc = 'TRENDING_DESC',
-  Type = 'TYPE',
-  TypeDesc = 'TYPE_DESC',
-  UpdatedAt = 'UPDATED_AT',
-  UpdatedAtDesc = 'UPDATED_AT_DESC',
-  Volumes = 'VOLUMES',
-  VolumesDesc = 'VOLUMES_DESC'
-}
+export const MediaSort = {
+  Chapters: 'CHAPTERS',
+  ChaptersDesc: 'CHAPTERS_DESC',
+  Duration: 'DURATION',
+  DurationDesc: 'DURATION_DESC',
+  EndDate: 'END_DATE',
+  EndDateDesc: 'END_DATE_DESC',
+  Episodes: 'EPISODES',
+  EpisodesDesc: 'EPISODES_DESC',
+  Favourites: 'FAVOURITES',
+  FavouritesDesc: 'FAVOURITES_DESC',
+  Format: 'FORMAT',
+  FormatDesc: 'FORMAT_DESC',
+  Id: 'ID',
+  IdDesc: 'ID_DESC',
+  Popularity: 'POPULARITY',
+  PopularityDesc: 'POPULARITY_DESC',
+  Score: 'SCORE',
+  ScoreDesc: 'SCORE_DESC',
+  SearchMatch: 'SEARCH_MATCH',
+  StartDate: 'START_DATE',
+  StartDateDesc: 'START_DATE_DESC',
+  Status: 'STATUS',
+  StatusDesc: 'STATUS_DESC',
+  TitleEnglish: 'TITLE_ENGLISH',
+  TitleEnglishDesc: 'TITLE_ENGLISH_DESC',
+  TitleNative: 'TITLE_NATIVE',
+  TitleNativeDesc: 'TITLE_NATIVE_DESC',
+  TitleRomaji: 'TITLE_ROMAJI',
+  TitleRomajiDesc: 'TITLE_ROMAJI_DESC',
+  Trending: 'TRENDING',
+  TrendingDesc: 'TRENDING_DESC',
+  Type: 'TYPE',
+  TypeDesc: 'TYPE_DESC',
+  UpdatedAt: 'UPDATED_AT',
+  UpdatedAtDesc: 'UPDATED_AT_DESC',
+  Volumes: 'VOLUMES',
+  VolumesDesc: 'VOLUMES_DESC'
+} as const;
 
+export type MediaSort = typeof MediaSort[keyof typeof MediaSort];
 /** Source type the media was adapted from */
-export enum MediaSource {
+export const MediaSource = {
   /** Version 2+ only. Japanese Anime */
-  Anime = 'ANIME',
+  Anime: 'ANIME',
   /** Version 3 only. Comics excluding manga */
-  Comic = 'COMIC',
+  Comic: 'COMIC',
   /** Version 2+ only. Self-published works */
-  Doujinshi = 'DOUJINSHI',
+  Doujinshi: 'DOUJINSHI',
   /** Version 3 only. Games excluding video games */
-  Game = 'GAME',
+  Game: 'GAME',
   /** Written work published in volumes */
-  LightNovel = 'LIGHT_NOVEL',
+  LightNovel: 'LIGHT_NOVEL',
   /** Version 3 only. Live action media such as movies or TV show */
-  LiveAction = 'LIVE_ACTION',
+  LiveAction: 'LIVE_ACTION',
   /** Asian comic book */
-  Manga = 'MANGA',
+  Manga: 'MANGA',
   /** Version 3 only. Multimedia project */
-  MultimediaProject = 'MULTIMEDIA_PROJECT',
+  MultimediaProject: 'MULTIMEDIA_PROJECT',
   /** Version 2+ only. Written works not published in volumes */
-  Novel = 'NOVEL',
+  Novel: 'NOVEL',
   /** An original production not based of another work */
-  Original = 'ORIGINAL',
+  Original: 'ORIGINAL',
   /** Other */
-  Other = 'OTHER',
+  Other: 'OTHER',
   /** Version 3 only. Picture book */
-  PictureBook = 'PICTURE_BOOK',
+  PictureBook: 'PICTURE_BOOK',
   /** Video game */
-  VideoGame = 'VIDEO_GAME',
+  VideoGame: 'VIDEO_GAME',
   /** Video game driven primary by text and narrative */
-  VisualNovel = 'VISUAL_NOVEL',
+  VisualNovel: 'VISUAL_NOVEL',
   /** Version 3 only. Written works published online */
-  WebNovel = 'WEB_NOVEL'
-}
+  WebNovel: 'WEB_NOVEL'
+} as const;
 
+export type MediaSource = typeof MediaSource[keyof typeof MediaSource];
 /** A media's statistics */
 export type MediaStats = {
+  __typename?: 'MediaStats';
   /** @deprecated Replaced by MediaTrends */
   airingProgression: Maybe<Array<Maybe<AiringProgression>>>;
   scoreDistribution: Maybe<Array<Maybe<ScoreDistribution>>>;
@@ -1948,21 +2022,23 @@ export type MediaStats = {
 };
 
 /** The current releasing status of the media */
-export enum MediaStatus {
+export const MediaStatus = {
   /** Ended before the work could be finished */
-  Cancelled = 'CANCELLED',
+  Cancelled: 'CANCELLED',
   /** Has completed and is no longer being released */
-  Finished = 'FINISHED',
+  Finished: 'FINISHED',
   /** Version 2 only. Is currently paused from releasing and will resume at a later date */
-  Hiatus = 'HIATUS',
+  Hiatus: 'HIATUS',
   /** To be released at a later date */
-  NotYetReleased = 'NOT_YET_RELEASED',
+  NotYetReleased: 'NOT_YET_RELEASED',
   /** Currently releasing */
-  Releasing = 'RELEASING'
-}
+  Releasing: 'RELEASING'
+} as const;
 
+export type MediaStatus = typeof MediaStatus[keyof typeof MediaStatus];
 /** Data and links to legal streaming episodes on external sites */
 export type MediaStreamingEpisode = {
+  __typename?: 'MediaStreamingEpisode';
   /** The site location of the streaming episodes */
   site: Maybe<Scalars['String']['output']>;
   /** Url of episode image thumbnail */
@@ -1975,6 +2051,7 @@ export type MediaStreamingEpisode = {
 
 /** Media submission */
 export type MediaSubmission = {
+  __typename?: 'MediaSubmission';
   /** Data Mod assigned to handle the submission */
   assignee: Maybe<User>;
   /** Filter categories the submission falls into */
@@ -2002,31 +2079,33 @@ export type MediaSubmission = {
 };
 
 /** Media submission categories, also used to filter by */
-export enum MediaSubmissionCategory {
+export const MediaSubmissionCategory = {
   /** Submissions that only change characters */
-  CharactersOnly = 'CHARACTERS_ONLY',
+  CharactersOnly: 'CHARACTERS_ONLY',
   /** Submissions adding ADR staff or voice actors not in the anime's original language */
-  Dub = 'DUB',
+  Dub: 'DUB',
   /** Submissions that only change the cover or banner image */
-  ImagesOnly = 'IMAGES_ONLY',
+  ImagesOnly: 'IMAGES_ONLY',
   /** Submissions for media that doesn't exist yet */
-  New = 'NEW',
+  New: 'NEW',
   /** Submissions for entries releasing next season */
-  NextSeason = 'NEXT_SEASON',
+  NextSeason: 'NEXT_SEASON',
   /** Submissions with a note but no changes */
-  NoteOnly = 'NOTE_ONLY',
+  NoteOnly: 'NOTE_ONLY',
   /** Submissions for currently releasing media, or current-season media that hasn't started airing */
-  Releasing = 'RELEASING',
+  Releasing: 'RELEASING',
   /** Submissions with exactly one change */
-  SingleChange = 'SINGLE_CHANGE',
+  SingleChange: 'SINGLE_CHANGE',
   /** Submissions that only change staff */
-  StaffOnly = 'STAFF_ONLY',
+  StaffOnly: 'STAFF_ONLY',
   /** Submissions by users with 50+ accepted and a 90%+ acceptance rate */
-  TrustedSubmitter = 'TRUSTED_SUBMITTER'
-}
+  TrustedSubmitter: 'TRUSTED_SUBMITTER'
+} as const;
 
+export type MediaSubmissionCategory = typeof MediaSubmissionCategory[keyof typeof MediaSubmissionCategory];
 /** Media submission with comparison to current data */
 export type MediaSubmissionComparison = {
+  __typename?: 'MediaSubmissionComparison';
   character: Maybe<MediaCharacter>;
   externalLink: Maybe<MediaExternalLink>;
   staff: Maybe<StaffEdge>;
@@ -2035,6 +2114,7 @@ export type MediaSubmissionComparison = {
 };
 
 export type MediaSubmissionEdge = {
+  __typename?: 'MediaSubmissionEdge';
   character: Maybe<Character>;
   characterName: Maybe<Scalars['String']['output']>;
   characterRole: Maybe<CharacterRole>;
@@ -2056,6 +2136,7 @@ export type MediaSubmissionEdge = {
 
 /** Notification for when a media submission is accepted, partially accepted, or rejected */
 export type MediaSubmissionUpdateNotification = {
+  __typename?: 'MediaSubmissionUpdateNotification';
   /** The notification context text */
   contexts: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   /** The time the notification was created at */
@@ -2076,6 +2157,7 @@ export type MediaSubmissionUpdateNotification = {
 
 /** A tag that describes a theme or element of the media */
 export type MediaTag = {
+  __typename?: 'MediaTag';
   /** The categories of tags this tag belongs to */
   category: Maybe<Scalars['String']['output']>;
   /** A general description of the tag */
@@ -2098,6 +2180,7 @@ export type MediaTag = {
 
 /** The official titles of the media in various languages */
 export type MediaTitle = {
+  __typename?: 'MediaTitle';
   /** The official english title */
   english: Maybe<Scalars['String']['output']>;
   /** Official title in it's native language */
@@ -2111,33 +2194,34 @@ export type MediaTitle = {
 
 /** The official titles of the media in various languages */
 export type MediaTitleEnglishArgs = {
-  stylised: InputMaybe<Scalars['Boolean']['input']>;
+  stylised?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
 /** The official titles of the media in various languages */
 export type MediaTitleNativeArgs = {
-  stylised: InputMaybe<Scalars['Boolean']['input']>;
+  stylised?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
 /** The official titles of the media in various languages */
 export type MediaTitleRomajiArgs = {
-  stylised: InputMaybe<Scalars['Boolean']['input']>;
+  stylised?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 /** The official titles of the media in various languages */
 export type MediaTitleInput = {
   /** The official english title */
-  english: InputMaybe<Scalars['String']['input']>;
+  english?: InputMaybe<Scalars['String']['input']>;
   /** Official title in it's native language */
-  native: InputMaybe<Scalars['String']['input']>;
+  native?: InputMaybe<Scalars['String']['input']>;
   /** The romanization of the native language title */
-  romaji: InputMaybe<Scalars['String']['input']>;
+  romaji?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Media trailer or advertisement */
 export type MediaTrailer = {
+  __typename?: 'MediaTrailer';
   /** The trailer video id */
   id: Maybe<Scalars['String']['output']>;
   /** The site the video is hosted by (Currently either youtube or dailymotion) */
@@ -2148,6 +2232,7 @@ export type MediaTrailer = {
 
 /** Daily media statistics */
 export type MediaTrend = {
+  __typename?: 'MediaTrend';
   /**
    * A weighted average score of all the user's scores of the media
    * @deprecated Use weightedScore
@@ -2174,6 +2259,7 @@ export type MediaTrend = {
 };
 
 export type MediaTrendConnection = {
+  __typename?: 'MediaTrendConnection';
   edges: Maybe<Array<Maybe<MediaTrendEdge>>>;
   nodes: Maybe<Array<Maybe<MediaTrend>>>;
   /** The pagination information */
@@ -2182,37 +2268,41 @@ export type MediaTrendConnection = {
 
 /** Media trend connection edge */
 export type MediaTrendEdge = {
+  __typename?: 'MediaTrendEdge';
   node: Maybe<MediaTrend>;
 };
 
 /** Media trend sort enums */
-export enum MediaTrendSort {
-  Date = 'DATE',
-  DateDesc = 'DATE_DESC',
-  Episode = 'EPISODE',
-  EpisodeDesc = 'EPISODE_DESC',
-  Id = 'ID',
-  IdDesc = 'ID_DESC',
-  MediaId = 'MEDIA_ID',
-  MediaIdDesc = 'MEDIA_ID_DESC',
-  Popularity = 'POPULARITY',
-  PopularityDesc = 'POPULARITY_DESC',
-  Score = 'SCORE',
-  ScoreDesc = 'SCORE_DESC',
-  Trending = 'TRENDING',
-  TrendingDesc = 'TRENDING_DESC'
-}
+export const MediaTrendSort = {
+  Date: 'DATE',
+  DateDesc: 'DATE_DESC',
+  Episode: 'EPISODE',
+  EpisodeDesc: 'EPISODE_DESC',
+  Id: 'ID',
+  IdDesc: 'ID_DESC',
+  MediaId: 'MEDIA_ID',
+  MediaIdDesc: 'MEDIA_ID_DESC',
+  Popularity: 'POPULARITY',
+  PopularityDesc: 'POPULARITY_DESC',
+  Score: 'SCORE',
+  ScoreDesc: 'SCORE_DESC',
+  Trending: 'TRENDING',
+  TrendingDesc: 'TRENDING_DESC'
+} as const;
 
+export type MediaTrendSort = typeof MediaTrendSort[keyof typeof MediaTrendSort];
 /** Media type enum, anime or manga. */
-export enum MediaType {
+export const MediaType = {
   /** Japanese Anime */
-  Anime = 'ANIME',
+  Anime: 'ANIME',
   /** Asian comic */
-  Manga = 'MANGA'
-}
+  Manga: 'MANGA'
+} as const;
 
+export type MediaType = typeof MediaType[keyof typeof MediaType];
 /** User message activity */
 export type MessageActivity = {
+  __typename?: 'MessageActivity';
   /** The time the activity was created at */
   createdAt: Scalars['Int']['output'];
   /** The id of the activity */
@@ -2254,13 +2344,15 @@ export type MessageActivity = {
 
 /** User message activity */
 export type MessageActivityMessageArgs = {
-  asHtml: InputMaybe<Scalars['Boolean']['input']>;
-  htmlVersion: InputMaybe<Scalars['Int']['input']>;
+  asHtml?: InputMaybe<Scalars['Boolean']['input']>;
+  htmlVersion?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type ModAction = {
+  __typename?: 'ModAction';
   createdAt: Scalars['Int']['output'];
   data: Maybe<Scalars['String']['output']>;
+  displayText: Maybe<Scalars['String']['output']>;
   /** The id of the action */
   id: Scalars['Int']['output'];
   mod: Maybe<User>;
@@ -2270,53 +2362,56 @@ export type ModAction = {
   user: Maybe<User>;
 };
 
-export enum ModActionType {
-  Anon = 'ANON',
-  Ban = 'BAN',
-  Delete = 'DELETE',
-  Edit = 'EDIT',
-  Expire = 'EXPIRE',
-  Note = 'NOTE',
-  Pin = 'PIN',
-  Report = 'REPORT',
-  Reset = 'RESET'
-}
+export const ModActionType = {
+  Anon: 'ANON',
+  Ban: 'BAN',
+  Delete: 'DELETE',
+  Edit: 'EDIT',
+  Expire: 'EXPIRE',
+  Note: 'NOTE',
+  Pin: 'PIN',
+  Report: 'REPORT',
+  Reset: 'RESET'
+} as const;
 
+export type ModActionType = typeof ModActionType[keyof typeof ModActionType];
 /** Mod role enums */
-export enum ModRole {
+export const ModRole = {
   /** An AniList administrator */
-  Admin = 'ADMIN',
+  Admin: 'ADMIN',
   /** An anime data moderator */
-  AnimeData = 'ANIME_DATA',
+  AnimeData: 'ANIME_DATA',
   /** A character data moderator */
-  CharacterData = 'CHARACTER_DATA',
+  CharacterData: 'CHARACTER_DATA',
   /** A community moderator */
-  Community = 'COMMUNITY',
+  Community: 'COMMUNITY',
   /** An AniList developer */
-  Developer = 'DEVELOPER',
+  Developer: 'DEVELOPER',
   /** A discord community moderator */
-  DiscordCommunity = 'DISCORD_COMMUNITY',
+  DiscordCommunity: 'DISCORD_COMMUNITY',
   /** A lead anime data moderator */
-  LeadAnimeData = 'LEAD_ANIME_DATA',
+  LeadAnimeData: 'LEAD_ANIME_DATA',
   /** A lead community moderator */
-  LeadCommunity = 'LEAD_COMMUNITY',
+  LeadCommunity: 'LEAD_COMMUNITY',
   /** A head developer of AniList */
-  LeadDeveloper = 'LEAD_DEVELOPER',
+  LeadDeveloper: 'LEAD_DEVELOPER',
   /** A lead manga data moderator */
-  LeadMangaData = 'LEAD_MANGA_DATA',
+  LeadMangaData: 'LEAD_MANGA_DATA',
   /** A lead social media moderator */
-  LeadSocialMedia = 'LEAD_SOCIAL_MEDIA',
+  LeadSocialMedia: 'LEAD_SOCIAL_MEDIA',
   /** A manga data moderator */
-  MangaData = 'MANGA_DATA',
+  MangaData: 'MANGA_DATA',
   /** A retired moderator */
-  Retired = 'RETIRED',
+  Retired: 'RETIRED',
   /** A social media moderator */
-  SocialMedia = 'SOCIAL_MEDIA',
+  SocialMedia: 'SOCIAL_MEDIA',
   /** A staff data moderator */
-  StaffData = 'STAFF_DATA'
-}
+  StaffData: 'STAFF_DATA'
+} as const;
 
+export type ModRole = typeof ModRole[keyof typeof ModRole];
 export type Mutation = {
+  __typename?: 'Mutation';
   /** Let a user who asked to follow the authenticated user follow them */
   ApproveFollowRequest: Maybe<User>;
   /** Withdraw the authenticated user's pending request to follow a user */
@@ -2387,268 +2482,271 @@ export type Mutation = {
 
 
 export type MutationApproveFollowRequestArgs = {
-  userId: InputMaybe<Scalars['Int']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationCancelFollowRequestArgs = {
-  userId: InputMaybe<Scalars['Int']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationDeclineFollowRequestArgs = {
-  userId: InputMaybe<Scalars['Int']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationDeleteActivityArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationDeleteActivityReplyArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationDeleteCustomListArgs = {
-  customList: InputMaybe<Scalars['String']['input']>;
-  type: InputMaybe<MediaType>;
+  customList?: InputMaybe<Scalars['String']['input']>;
+  type?: InputMaybe<MediaType>;
 };
 
 
 export type MutationDeleteFollowerArgs = {
-  userId: InputMaybe<Scalars['Int']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationDeleteMediaListEntryArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationDeleteReviewArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationDeleteThreadArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationDeleteThreadCommentArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationRateReviewArgs = {
-  rating: InputMaybe<ReviewRating>;
-  reviewId: InputMaybe<Scalars['Int']['input']>;
+  rating?: InputMaybe<ReviewRating>;
+  reviewId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationSaveActivityReplyArgs = {
-  activityId: InputMaybe<Scalars['Int']['input']>;
-  asMod: InputMaybe<Scalars['Boolean']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  text: InputMaybe<Scalars['String']['input']>;
+  activityId?: InputMaybe<Scalars['Int']['input']>;
+  asMod?: InputMaybe<Scalars['Boolean']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  text?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type MutationSaveListActivityArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  locked: InputMaybe<Scalars['Boolean']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  locked?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
 export type MutationSaveMediaListEntryArgs = {
-  advancedScores: InputMaybe<Array<InputMaybe<Scalars['Float']['input']>>>;
-  completedAt: InputMaybe<FuzzyDateInput>;
-  customLists: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  hiddenFromStatusLists: InputMaybe<Scalars['Boolean']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  notes: InputMaybe<Scalars['String']['input']>;
-  priority: InputMaybe<Scalars['Int']['input']>;
-  private: InputMaybe<Scalars['Boolean']['input']>;
-  progress: InputMaybe<Scalars['Int']['input']>;
-  progressVolumes: InputMaybe<Scalars['Int']['input']>;
-  repeat: InputMaybe<Scalars['Int']['input']>;
-  score: InputMaybe<Scalars['Float']['input']>;
-  scoreRaw: InputMaybe<Scalars['Int']['input']>;
-  startedAt: InputMaybe<FuzzyDateInput>;
-  status: InputMaybe<MediaListStatus>;
+  advancedScores?: InputMaybe<Array<InputMaybe<Scalars['Float']['input']>>>;
+  completedAt?: InputMaybe<FuzzyDateInput>;
+  customLists?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  hiddenFromStatusLists?: InputMaybe<Scalars['Boolean']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  notes?: InputMaybe<Scalars['String']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  private?: InputMaybe<Scalars['Boolean']['input']>;
+  progress?: InputMaybe<Scalars['Int']['input']>;
+  progressVolumes?: InputMaybe<Scalars['Int']['input']>;
+  repeat?: InputMaybe<Scalars['Int']['input']>;
+  score?: InputMaybe<Scalars['Float']['input']>;
+  scoreRaw?: InputMaybe<Scalars['Int']['input']>;
+  startedAt?: InputMaybe<FuzzyDateInput>;
+  status?: InputMaybe<MediaListStatus>;
 };
 
 
 export type MutationSaveMessageActivityArgs = {
-  asMod: InputMaybe<Scalars['Boolean']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  locked: InputMaybe<Scalars['Boolean']['input']>;
-  message: InputMaybe<Scalars['String']['input']>;
-  private: InputMaybe<Scalars['Boolean']['input']>;
-  recipientId: InputMaybe<Scalars['Int']['input']>;
+  asMod?: InputMaybe<Scalars['Boolean']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  locked?: InputMaybe<Scalars['Boolean']['input']>;
+  message?: InputMaybe<Scalars['String']['input']>;
+  private?: InputMaybe<Scalars['Boolean']['input']>;
+  recipientId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationSaveRecommendationArgs = {
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaRecommendationId: InputMaybe<Scalars['Int']['input']>;
-  rating: InputMaybe<RecommendationRating>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaRecommendationId?: InputMaybe<Scalars['Int']['input']>;
+  rating?: InputMaybe<RecommendationRating>;
 };
 
 
 export type MutationSaveReviewArgs = {
-  body: InputMaybe<Scalars['String']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  private: InputMaybe<Scalars['Boolean']['input']>;
-  score: InputMaybe<Scalars['Int']['input']>;
-  summary: InputMaybe<Scalars['String']['input']>;
+  body?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  private?: InputMaybe<Scalars['Boolean']['input']>;
+  score?: InputMaybe<Scalars['Int']['input']>;
+  summary?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type MutationSaveTextActivityArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  locked: InputMaybe<Scalars['Boolean']['input']>;
-  text: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  locked?: InputMaybe<Scalars['Boolean']['input']>;
+  text?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type MutationSaveThreadArgs = {
-  body: InputMaybe<Scalars['String']['input']>;
-  categories: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  locked: InputMaybe<Scalars['Boolean']['input']>;
-  mediaCategories: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  sticky: InputMaybe<Scalars['Boolean']['input']>;
-  title: InputMaybe<Scalars['String']['input']>;
+  body?: InputMaybe<Scalars['String']['input']>;
+  categories?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  locked?: InputMaybe<Scalars['Boolean']['input']>;
+  mediaCategories?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  sticky?: InputMaybe<Scalars['Boolean']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type MutationSaveThreadCommentArgs = {
-  comment: InputMaybe<Scalars['String']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  locked: InputMaybe<Scalars['Boolean']['input']>;
-  parentCommentId: InputMaybe<Scalars['Int']['input']>;
-  threadId: InputMaybe<Scalars['Int']['input']>;
+  comment?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  locked?: InputMaybe<Scalars['Boolean']['input']>;
+  parentCommentId?: InputMaybe<Scalars['Int']['input']>;
+  threadId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationToggleActivityPinArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  pinned: InputMaybe<Scalars['Boolean']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  pinned?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
 export type MutationToggleActivitySubscriptionArgs = {
-  activityId: InputMaybe<Scalars['Int']['input']>;
-  subscribe: InputMaybe<Scalars['Boolean']['input']>;
+  activityId?: InputMaybe<Scalars['Int']['input']>;
+  subscribe?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
 export type MutationToggleFavouriteArgs = {
-  animeId: InputMaybe<Scalars['Int']['input']>;
-  characterId: InputMaybe<Scalars['Int']['input']>;
-  mangaId: InputMaybe<Scalars['Int']['input']>;
-  staffId: InputMaybe<Scalars['Int']['input']>;
-  studioId: InputMaybe<Scalars['Int']['input']>;
+  animeId?: InputMaybe<Scalars['Int']['input']>;
+  characterId?: InputMaybe<Scalars['Int']['input']>;
+  mangaId?: InputMaybe<Scalars['Int']['input']>;
+  staffId?: InputMaybe<Scalars['Int']['input']>;
+  studioId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationToggleFollowArgs = {
-  userId: InputMaybe<Scalars['Int']['input']>;
+  note?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationToggleLikeArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  type: InputMaybe<LikeableType>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  type?: InputMaybe<LikeableType>;
 };
 
 
 export type MutationToggleLikeV2Args = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  type: InputMaybe<LikeableType>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  type?: InputMaybe<LikeableType>;
 };
 
 
 export type MutationToggleThreadSubscriptionArgs = {
-  subscribe: InputMaybe<Scalars['Boolean']['input']>;
-  threadId: InputMaybe<Scalars['Int']['input']>;
+  subscribe?: InputMaybe<Scalars['Boolean']['input']>;
+  threadId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type MutationUpdateAniChartHighlightsArgs = {
-  highlights: InputMaybe<Array<InputMaybe<AniChartHighlightInput>>>;
+  highlights?: InputMaybe<Array<InputMaybe<AniChartHighlightInput>>>;
 };
 
 
 export type MutationUpdateAniChartSettingsArgs = {
-  outgoingLinkProvider: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Scalars['String']['input']>;
-  theme: InputMaybe<Scalars['String']['input']>;
-  titleLanguage: InputMaybe<Scalars['String']['input']>;
+  outgoingLinkProvider?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Scalars['String']['input']>;
+  theme?: InputMaybe<Scalars['String']['input']>;
+  titleLanguage?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type MutationUpdateFavouriteOrderArgs = {
-  animeIds: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  animeOrder: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  characterIds: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  characterOrder: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mangaIds: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mangaOrder: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  staffIds: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  staffOrder: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  studioIds: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  studioOrder: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  animeIds?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  animeOrder?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  characterIds?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  characterOrder?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mangaIds?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mangaOrder?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  staffIds?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  staffOrder?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  studioIds?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  studioOrder?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
 };
 
 
 export type MutationUpdateMediaListEntriesArgs = {
-  advancedScores: InputMaybe<Array<InputMaybe<Scalars['Float']['input']>>>;
-  completedAt: InputMaybe<FuzzyDateInput>;
-  hiddenFromStatusLists: InputMaybe<Scalars['Boolean']['input']>;
-  ids: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  notes: InputMaybe<Scalars['String']['input']>;
-  priority: InputMaybe<Scalars['Int']['input']>;
-  private: InputMaybe<Scalars['Boolean']['input']>;
-  progress: InputMaybe<Scalars['Int']['input']>;
-  progressVolumes: InputMaybe<Scalars['Int']['input']>;
-  repeat: InputMaybe<Scalars['Int']['input']>;
-  score: InputMaybe<Scalars['Float']['input']>;
-  scoreRaw: InputMaybe<Scalars['Int']['input']>;
-  startedAt: InputMaybe<FuzzyDateInput>;
-  status: InputMaybe<MediaListStatus>;
+  advancedScores?: InputMaybe<Array<InputMaybe<Scalars['Float']['input']>>>;
+  completedAt?: InputMaybe<FuzzyDateInput>;
+  hiddenFromStatusLists?: InputMaybe<Scalars['Boolean']['input']>;
+  ids?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  notes?: InputMaybe<Scalars['String']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  private?: InputMaybe<Scalars['Boolean']['input']>;
+  progress?: InputMaybe<Scalars['Int']['input']>;
+  progressVolumes?: InputMaybe<Scalars['Int']['input']>;
+  repeat?: InputMaybe<Scalars['Int']['input']>;
+  score?: InputMaybe<Scalars['Float']['input']>;
+  scoreRaw?: InputMaybe<Scalars['Int']['input']>;
+  startedAt?: InputMaybe<FuzzyDateInput>;
+  status?: InputMaybe<MediaListStatus>;
 };
 
 
 export type MutationUpdateUserArgs = {
-  about: InputMaybe<Scalars['String']['input']>;
-  activityMergeTime: InputMaybe<Scalars['Int']['input']>;
-  airingNotifications: InputMaybe<Scalars['Boolean']['input']>;
-  animeListOptions: InputMaybe<MediaListOptionsInput>;
-  disabledListActivity: InputMaybe<Array<InputMaybe<ListActivityOptionInput>>>;
-  displayAdultActivities: InputMaybe<Scalars['Boolean']['input']>;
-  displayAdultContent: InputMaybe<Scalars['Boolean']['input']>;
-  donatorBadge: InputMaybe<Scalars['String']['input']>;
-  includeAdultContentInQuickSearch: InputMaybe<Scalars['Boolean']['input']>;
-  includeAdultContentInSearch: InputMaybe<Scalars['Boolean']['input']>;
-  mangaListOptions: InputMaybe<MediaListOptionsInput>;
-  notificationOptions: InputMaybe<Array<InputMaybe<NotificationOptionInput>>>;
-  profileColor: InputMaybe<Scalars['String']['input']>;
-  restrictMessagesToFollowing: InputMaybe<Scalars['Boolean']['input']>;
-  rowOrder: InputMaybe<Scalars['String']['input']>;
-  scoreFormat: InputMaybe<ScoreFormat>;
-  staffNameLanguage: InputMaybe<UserStaffNameLanguage>;
-  timezone: InputMaybe<Scalars['String']['input']>;
-  titleLanguage: InputMaybe<UserTitleLanguage>;
+  about?: InputMaybe<Scalars['String']['input']>;
+  activityMergeTime?: InputMaybe<Scalars['Int']['input']>;
+  airingNotifications?: InputMaybe<Scalars['Boolean']['input']>;
+  animeListOptions?: InputMaybe<MediaListOptionsInput>;
+  disabledListActivity?: InputMaybe<Array<InputMaybe<ListActivityOptionInput>>>;
+  displayAdultActivities?: InputMaybe<Scalars['Boolean']['input']>;
+  displayAdultContent?: InputMaybe<Scalars['Boolean']['input']>;
+  donatorBadge?: InputMaybe<Scalars['String']['input']>;
+  includeAdultContentInQuickSearch?: InputMaybe<Scalars['Boolean']['input']>;
+  includeAdultContentInSearch?: InputMaybe<Scalars['Boolean']['input']>;
+  mangaListOptions?: InputMaybe<MediaListOptionsInput>;
+  notificationOptions?: InputMaybe<Array<InputMaybe<NotificationOptionInput>>>;
+  profileColor?: InputMaybe<Scalars['String']['input']>;
+  restrictMessagesToFollowing?: InputMaybe<Scalars['Boolean']['input']>;
+  rowOrder?: InputMaybe<Scalars['String']['input']>;
+  scoreFormat?: InputMaybe<ScoreFormat>;
+  staffNameLanguage?: InputMaybe<UserStaffNameLanguage>;
+  timezone?: InputMaybe<Scalars['String']['input']>;
+  timezoneName?: InputMaybe<Scalars['String']['input']>;
+  titleLanguage?: InputMaybe<UserTitleLanguage>;
 };
 
 /** Notification option */
 export type NotificationOption = {
+  __typename?: 'NotificationOption';
   /** Whether this type of notification is enabled */
   enabled: Maybe<Scalars['Boolean']['output']>;
   /** The type of notification */
@@ -2658,64 +2756,66 @@ export type NotificationOption = {
 /** Notification option input */
 export type NotificationOptionInput = {
   /** Whether this type of notification is enabled */
-  enabled: InputMaybe<Scalars['Boolean']['input']>;
+  enabled?: InputMaybe<Scalars['Boolean']['input']>;
   /** The type of notification */
-  type: InputMaybe<NotificationType>;
+  type?: InputMaybe<NotificationType>;
 };
 
 /** Notification type enum */
-export enum NotificationType {
+export const NotificationType = {
   /** A user has liked your activity */
-  ActivityLike = 'ACTIVITY_LIKE',
+  ActivityLike: 'ACTIVITY_LIKE',
   /** A user has mentioned you in their activity */
-  ActivityMention = 'ACTIVITY_MENTION',
+  ActivityMention: 'ACTIVITY_MENTION',
   /** A user has sent you message */
-  ActivityMessage = 'ACTIVITY_MESSAGE',
+  ActivityMessage: 'ACTIVITY_MESSAGE',
   /** A user has replied to your activity */
-  ActivityReply = 'ACTIVITY_REPLY',
+  ActivityReply: 'ACTIVITY_REPLY',
   /** A user has liked your activity reply */
-  ActivityReplyLike = 'ACTIVITY_REPLY_LIKE',
+  ActivityReplyLike: 'ACTIVITY_REPLY_LIKE',
   /** A user has replied to activity you have also replied to */
-  ActivityReplySubscribed = 'ACTIVITY_REPLY_SUBSCRIBED',
+  ActivityReplySubscribed: 'ACTIVITY_REPLY_SUBSCRIBED',
   /** An anime you are currently watching has aired */
-  Airing = 'AIRING',
+  Airing: 'AIRING',
   /** A user's character submission has been accepted, partially accepted, or rejected */
-  CharacterSubmissionUpdate = 'CHARACTER_SUBMISSION_UPDATE',
+  CharacterSubmissionUpdate: 'CHARACTER_SUBMISSION_UPDATE',
   /** A user has followed you */
-  Following = 'FOLLOWING',
+  Following: 'FOLLOWING',
   /** A user has asked to follow you */
-  FollowRequest = 'FOLLOW_REQUEST',
+  FollowRequest: 'FOLLOW_REQUEST',
   /** A user has accepted your request to follow them */
-  FollowRequestAccepted = 'FOLLOW_REQUEST_ACCEPTED',
+  FollowRequestAccepted: 'FOLLOW_REQUEST_ACCEPTED',
   /** An anime or manga has had a data change that affects how a user may track it in their lists */
-  MediaDataChange = 'MEDIA_DATA_CHANGE',
+  MediaDataChange: 'MEDIA_DATA_CHANGE',
   /** An anime or manga on the user's list has been deleted from the site */
-  MediaDeletion = 'MEDIA_DELETION',
+  MediaDeletion: 'MEDIA_DELETION',
   /** Anime or manga entries on the user's list have been merged into a single entry */
-  MediaMerge = 'MEDIA_MERGE',
+  MediaMerge: 'MEDIA_MERGE',
   /** A user's submission has been accepted, partially accepted, or rejected */
-  MediaSubmissionUpdate = 'MEDIA_SUBMISSION_UPDATE',
+  MediaSubmissionUpdate: 'MEDIA_SUBMISSION_UPDATE',
   /** A new anime or manga has been added to the site where its related media is on the user's list */
-  RelatedMediaAddition = 'RELATED_MEDIA_ADDITION',
+  RelatedMediaAddition: 'RELATED_MEDIA_ADDITION',
   /** A user's staff submission has been accepted, partially accepted, or rejected */
-  StaffSubmissionUpdate = 'STAFF_SUBMISSION_UPDATE',
+  StaffSubmissionUpdate: 'STAFF_SUBMISSION_UPDATE',
   /** A user has liked your forum comment */
-  ThreadCommentLike = 'THREAD_COMMENT_LIKE',
+  ThreadCommentLike: 'THREAD_COMMENT_LIKE',
   /** A user has mentioned you in a forum comment */
-  ThreadCommentMention = 'THREAD_COMMENT_MENTION',
+  ThreadCommentMention: 'THREAD_COMMENT_MENTION',
   /** A user has replied to your forum comment */
-  ThreadCommentReply = 'THREAD_COMMENT_REPLY',
+  ThreadCommentReply: 'THREAD_COMMENT_REPLY',
   /** A user has liked your forum thread */
-  ThreadLike = 'THREAD_LIKE',
+  ThreadLike: 'THREAD_LIKE',
   /** A user has commented in one of your subscribed forum threads */
-  ThreadSubscribed = 'THREAD_SUBSCRIBED'
-}
+  ThreadSubscribed: 'THREAD_SUBSCRIBED'
+} as const;
 
+export type NotificationType = typeof NotificationType[keyof typeof NotificationType];
 /** Notification union type */
 export type NotificationUnion = ActivityLikeNotification | ActivityMentionNotification | ActivityMessageNotification | ActivityReplyLikeNotification | ActivityReplyNotification | ActivityReplySubscribedNotification | AiringNotification | CharacterSubmissionUpdateNotification | FollowRequestAcceptedNotification | FollowRequestNotification | FollowingNotification | MediaDataChangeNotification | MediaDeletionNotification | MediaMergeNotification | MediaSubmissionUpdateNotification | RelatedMediaAdditionNotification | StaffSubmissionUpdateNotification | ThreadCommentLikeNotification | ThreadCommentMentionNotification | ThreadCommentReplyNotification | ThreadCommentSubscribedNotification | ThreadLikeNotification;
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type Page = {
+  __typename?: 'Page';
   activities: Maybe<Array<Maybe<ActivityUnion>>>;
   activityReplies: Maybe<Array<Maybe<ActivityReply>>>;
   airingSchedules: Maybe<Array<Maybe<AiringSchedule>>>;
@@ -2744,339 +2844,340 @@ export type Page = {
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageActivitiesArgs = {
-  createdAt: InputMaybe<Scalars['Int']['input']>;
-  createdAt_greater: InputMaybe<Scalars['Int']['input']>;
-  createdAt_lesser: InputMaybe<Scalars['Int']['input']>;
-  hasReplies: InputMaybe<Scalars['Boolean']['input']>;
-  hasRepliesOrTypeText: InputMaybe<Scalars['Boolean']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  isFollowing: InputMaybe<Scalars['Boolean']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId_not: InputMaybe<Scalars['Int']['input']>;
-  mediaId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  messengerId: InputMaybe<Scalars['Int']['input']>;
-  messengerId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  messengerId_not: InputMaybe<Scalars['Int']['input']>;
-  messengerId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  sort: InputMaybe<Array<InputMaybe<ActivitySort>>>;
-  type: InputMaybe<ActivityType>;
-  type_in: InputMaybe<Array<InputMaybe<ActivityType>>>;
-  type_not: InputMaybe<ActivityType>;
-  type_not_in: InputMaybe<Array<InputMaybe<ActivityType>>>;
-  userId: InputMaybe<Scalars['Int']['input']>;
-  userId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  userId_not: InputMaybe<Scalars['Int']['input']>;
-  userId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  createdAt?: InputMaybe<Scalars['Int']['input']>;
+  createdAt_greater?: InputMaybe<Scalars['Int']['input']>;
+  createdAt_lesser?: InputMaybe<Scalars['Int']['input']>;
+  hasReplies?: InputMaybe<Scalars['Boolean']['input']>;
+  hasRepliesOrTypeText?: InputMaybe<Scalars['Boolean']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  isFollowing?: InputMaybe<Scalars['Boolean']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId_not?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  messengerId?: InputMaybe<Scalars['Int']['input']>;
+  messengerId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  messengerId_not?: InputMaybe<Scalars['Int']['input']>;
+  messengerId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  sort?: InputMaybe<Array<InputMaybe<ActivitySort>>>;
+  type?: InputMaybe<ActivityType>;
+  type_in?: InputMaybe<Array<InputMaybe<ActivityType>>>;
+  type_not?: InputMaybe<ActivityType>;
+  type_not_in?: InputMaybe<Array<InputMaybe<ActivityType>>>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
+  userId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  userId_not?: InputMaybe<Scalars['Int']['input']>;
+  userId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageActivityRepliesArgs = {
-  activityId: InputMaybe<Scalars['Int']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
+  activityId?: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageAiringSchedulesArgs = {
-  airingAt: InputMaybe<Scalars['Int']['input']>;
-  airingAt_greater: InputMaybe<Scalars['Int']['input']>;
-  airingAt_lesser: InputMaybe<Scalars['Int']['input']>;
-  episode: InputMaybe<Scalars['Int']['input']>;
-  episode_greater: InputMaybe<Scalars['Int']['input']>;
-  episode_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  episode_lesser: InputMaybe<Scalars['Int']['input']>;
-  episode_not: InputMaybe<Scalars['Int']['input']>;
-  episode_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId_not: InputMaybe<Scalars['Int']['input']>;
-  mediaId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  notYetAired: InputMaybe<Scalars['Boolean']['input']>;
-  sort: InputMaybe<Array<InputMaybe<AiringSort>>>;
+  airingAt?: InputMaybe<Scalars['Int']['input']>;
+  airingAt_greater?: InputMaybe<Scalars['Int']['input']>;
+  airingAt_lesser?: InputMaybe<Scalars['Int']['input']>;
+  episode?: InputMaybe<Scalars['Int']['input']>;
+  episode_greater?: InputMaybe<Scalars['Int']['input']>;
+  episode_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  episode_lesser?: InputMaybe<Scalars['Int']['input']>;
+  episode_not?: InputMaybe<Scalars['Int']['input']>;
+  episode_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId_not?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  notYetAired?: InputMaybe<Scalars['Boolean']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<AiringSort>>>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageCharactersArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  isBirthday: InputMaybe<Scalars['Boolean']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<CharacterSort>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  isBirthday?: InputMaybe<Scalars['Boolean']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<CharacterSort>>>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageFollowersArgs = {
-  sort: InputMaybe<Array<InputMaybe<UserSort>>>;
+  sort?: InputMaybe<Array<InputMaybe<UserSort>>>;
   userId: Scalars['Int']['input'];
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageFollowingArgs = {
-  sort: InputMaybe<Array<InputMaybe<UserSort>>>;
+  sort?: InputMaybe<Array<InputMaybe<UserSort>>>;
   userId: Scalars['Int']['input'];
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageLikesArgs = {
-  likeableId: InputMaybe<Scalars['Int']['input']>;
-  type: InputMaybe<LikeableType>;
+  likeableId?: InputMaybe<Scalars['Int']['input']>;
+  type?: InputMaybe<LikeableType>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageMediaArgs = {
-  averageScore: InputMaybe<Scalars['Int']['input']>;
-  averageScore_greater: InputMaybe<Scalars['Int']['input']>;
-  averageScore_lesser: InputMaybe<Scalars['Int']['input']>;
-  averageScore_not: InputMaybe<Scalars['Int']['input']>;
-  chapters: InputMaybe<Scalars['Int']['input']>;
-  chapters_greater: InputMaybe<Scalars['Int']['input']>;
-  chapters_lesser: InputMaybe<Scalars['Int']['input']>;
-  countryOfOrigin: InputMaybe<Scalars['CountryCode']['input']>;
-  countryOfOrigin_in: InputMaybe<Array<InputMaybe<Scalars['CountryCode']['input']>>>;
-  countryOfOrigin_not_in: InputMaybe<Array<InputMaybe<Scalars['CountryCode']['input']>>>;
-  duration: InputMaybe<Scalars['Int']['input']>;
-  duration_greater: InputMaybe<Scalars['Int']['input']>;
-  duration_lesser: InputMaybe<Scalars['Int']['input']>;
-  endDate: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  endDate_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  endDate_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  endDate_like: InputMaybe<Scalars['String']['input']>;
-  episodes: InputMaybe<Scalars['Int']['input']>;
-  episodes_greater: InputMaybe<Scalars['Int']['input']>;
-  episodes_lesser: InputMaybe<Scalars['Int']['input']>;
-  format: InputMaybe<MediaFormat>;
-  format_in: InputMaybe<Array<InputMaybe<MediaFormat>>>;
-  format_not: InputMaybe<MediaFormat>;
-  format_not_in: InputMaybe<Array<InputMaybe<MediaFormat>>>;
-  genre: InputMaybe<Scalars['String']['input']>;
-  genre_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  genre_not_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  idMal: InputMaybe<Scalars['Int']['input']>;
-  idMal_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  idMal_not: InputMaybe<Scalars['Int']['input']>;
-  idMal_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  isAdult: InputMaybe<Scalars['Boolean']['input']>;
-  isLicensed: InputMaybe<Scalars['Boolean']['input']>;
-  licensedBy: InputMaybe<Scalars['String']['input']>;
-  licensedById: InputMaybe<Scalars['Int']['input']>;
-  licensedById_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  licensedBy_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  minimumTagRank: InputMaybe<Scalars['Int']['input']>;
-  onList: InputMaybe<Scalars['Boolean']['input']>;
-  popularity: InputMaybe<Scalars['Int']['input']>;
-  popularity_greater: InputMaybe<Scalars['Int']['input']>;
-  popularity_lesser: InputMaybe<Scalars['Int']['input']>;
-  popularity_not: InputMaybe<Scalars['Int']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  season: InputMaybe<MediaSeason>;
-  seasonYear: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaSort>>>;
-  source: InputMaybe<MediaSource>;
-  source_in: InputMaybe<Array<InputMaybe<MediaSource>>>;
-  startDate: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startDate_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startDate_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startDate_like: InputMaybe<Scalars['String']['input']>;
-  status: InputMaybe<MediaStatus>;
-  status_in: InputMaybe<Array<InputMaybe<MediaStatus>>>;
-  status_not: InputMaybe<MediaStatus>;
-  status_not_in: InputMaybe<Array<InputMaybe<MediaStatus>>>;
-  tag: InputMaybe<Scalars['String']['input']>;
-  tagCategory: InputMaybe<Scalars['String']['input']>;
-  tagCategory_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  tagCategory_not_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  tag_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  tag_not_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  type: InputMaybe<MediaType>;
-  volumes: InputMaybe<Scalars['Int']['input']>;
-  volumes_greater: InputMaybe<Scalars['Int']['input']>;
-  volumes_lesser: InputMaybe<Scalars['Int']['input']>;
-  weightedScore: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_greater: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_lesser: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_not: InputMaybe<Scalars['Int']['input']>;
+  averageScore?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_greater?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_lesser?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_not?: InputMaybe<Scalars['Int']['input']>;
+  chapters?: InputMaybe<Scalars['Int']['input']>;
+  chapters_greater?: InputMaybe<Scalars['Int']['input']>;
+  chapters_lesser?: InputMaybe<Scalars['Int']['input']>;
+  countryOfOrigin?: InputMaybe<Scalars['CountryCode']['input']>;
+  countryOfOrigin_in?: InputMaybe<Array<InputMaybe<Scalars['CountryCode']['input']>>>;
+  countryOfOrigin_not_in?: InputMaybe<Array<InputMaybe<Scalars['CountryCode']['input']>>>;
+  duration?: InputMaybe<Scalars['Int']['input']>;
+  duration_greater?: InputMaybe<Scalars['Int']['input']>;
+  duration_lesser?: InputMaybe<Scalars['Int']['input']>;
+  endDate?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  endDate_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  endDate_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  endDate_like?: InputMaybe<Scalars['String']['input']>;
+  episodes?: InputMaybe<Scalars['Int']['input']>;
+  episodes_greater?: InputMaybe<Scalars['Int']['input']>;
+  episodes_lesser?: InputMaybe<Scalars['Int']['input']>;
+  format?: InputMaybe<MediaFormat>;
+  format_in?: InputMaybe<Array<InputMaybe<MediaFormat>>>;
+  format_not?: InputMaybe<MediaFormat>;
+  format_not_in?: InputMaybe<Array<InputMaybe<MediaFormat>>>;
+  genre?: InputMaybe<Scalars['String']['input']>;
+  genre_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  genre_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  idMal?: InputMaybe<Scalars['Int']['input']>;
+  idMal_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  idMal_not?: InputMaybe<Scalars['Int']['input']>;
+  idMal_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  isAdult?: InputMaybe<Scalars['Boolean']['input']>;
+  isLicensed?: InputMaybe<Scalars['Boolean']['input']>;
+  licensedBy?: InputMaybe<Scalars['String']['input']>;
+  licensedById?: InputMaybe<Scalars['Int']['input']>;
+  licensedById_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  licensedBy_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  minimumTagRank?: InputMaybe<Scalars['Int']['input']>;
+  onList?: InputMaybe<Scalars['Boolean']['input']>;
+  popularity?: InputMaybe<Scalars['Int']['input']>;
+  popularity_greater?: InputMaybe<Scalars['Int']['input']>;
+  popularity_lesser?: InputMaybe<Scalars['Int']['input']>;
+  popularity_not?: InputMaybe<Scalars['Int']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  season?: InputMaybe<MediaSeason>;
+  seasonYear?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaSort>>>;
+  source?: InputMaybe<MediaSource>;
+  source_in?: InputMaybe<Array<InputMaybe<MediaSource>>>;
+  startDate?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startDate_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startDate_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startDate_like?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<MediaStatus>;
+  status_in?: InputMaybe<Array<InputMaybe<MediaStatus>>>;
+  status_not?: InputMaybe<MediaStatus>;
+  status_not_in?: InputMaybe<Array<InputMaybe<MediaStatus>>>;
+  tag?: InputMaybe<Scalars['String']['input']>;
+  tagCategory?: InputMaybe<Scalars['String']['input']>;
+  tagCategory_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  tagCategory_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  tag_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  tag_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  type?: InputMaybe<MediaType>;
+  volumes?: InputMaybe<Scalars['Int']['input']>;
+  volumes_greater?: InputMaybe<Scalars['Int']['input']>;
+  volumes_lesser?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_greater?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_lesser?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_not?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageMediaListArgs = {
-  compareWithAuthList: InputMaybe<Scalars['Boolean']['input']>;
-  completedAt: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  completedAt_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  completedAt_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  completedAt_like: InputMaybe<Scalars['String']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  isFollowing: InputMaybe<Scalars['Boolean']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  notes: InputMaybe<Scalars['String']['input']>;
-  notes_like: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaListSort>>>;
-  startedAt: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startedAt_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startedAt_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startedAt_like: InputMaybe<Scalars['String']['input']>;
-  status: InputMaybe<MediaListStatus>;
-  status_in: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
-  status_not: InputMaybe<MediaListStatus>;
-  status_not_in: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
-  type: InputMaybe<MediaType>;
-  userId: InputMaybe<Scalars['Int']['input']>;
-  userId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  userName: InputMaybe<Scalars['String']['input']>;
+  compareWithAuthList?: InputMaybe<Scalars['Boolean']['input']>;
+  completedAt?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  completedAt_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  completedAt_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  completedAt_like?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  isFollowing?: InputMaybe<Scalars['Boolean']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  notes?: InputMaybe<Scalars['String']['input']>;
+  notes_like?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaListSort>>>;
+  startedAt?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startedAt_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startedAt_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startedAt_like?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<MediaListStatus>;
+  status_in?: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
+  status_not?: InputMaybe<MediaListStatus>;
+  status_not_in?: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
+  type?: InputMaybe<MediaType>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
+  userId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  userName?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageMediaTrendsArgs = {
-  averageScore: InputMaybe<Scalars['Int']['input']>;
-  averageScore_greater: InputMaybe<Scalars['Int']['input']>;
-  averageScore_lesser: InputMaybe<Scalars['Int']['input']>;
-  averageScore_not: InputMaybe<Scalars['Int']['input']>;
-  date: InputMaybe<Scalars['Int']['input']>;
-  date_greater: InputMaybe<Scalars['Int']['input']>;
-  date_lesser: InputMaybe<Scalars['Int']['input']>;
-  episode: InputMaybe<Scalars['Int']['input']>;
-  episode_greater: InputMaybe<Scalars['Int']['input']>;
-  episode_lesser: InputMaybe<Scalars['Int']['input']>;
-  episode_not: InputMaybe<Scalars['Int']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId_not: InputMaybe<Scalars['Int']['input']>;
-  mediaId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  popularity: InputMaybe<Scalars['Int']['input']>;
-  popularity_greater: InputMaybe<Scalars['Int']['input']>;
-  popularity_lesser: InputMaybe<Scalars['Int']['input']>;
-  popularity_not: InputMaybe<Scalars['Int']['input']>;
-  releasing: InputMaybe<Scalars['Boolean']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaTrendSort>>>;
-  trending: InputMaybe<Scalars['Int']['input']>;
-  trending_greater: InputMaybe<Scalars['Int']['input']>;
-  trending_lesser: InputMaybe<Scalars['Int']['input']>;
-  trending_not: InputMaybe<Scalars['Int']['input']>;
-  weightedScore: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_greater: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_lesser: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_not: InputMaybe<Scalars['Int']['input']>;
+  averageScore?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_greater?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_lesser?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_not?: InputMaybe<Scalars['Int']['input']>;
+  date?: InputMaybe<Scalars['Int']['input']>;
+  date_greater?: InputMaybe<Scalars['Int']['input']>;
+  date_lesser?: InputMaybe<Scalars['Int']['input']>;
+  episode?: InputMaybe<Scalars['Int']['input']>;
+  episode_greater?: InputMaybe<Scalars['Int']['input']>;
+  episode_lesser?: InputMaybe<Scalars['Int']['input']>;
+  episode_not?: InputMaybe<Scalars['Int']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId_not?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  popularity?: InputMaybe<Scalars['Int']['input']>;
+  popularity_greater?: InputMaybe<Scalars['Int']['input']>;
+  popularity_lesser?: InputMaybe<Scalars['Int']['input']>;
+  popularity_not?: InputMaybe<Scalars['Int']['input']>;
+  releasing?: InputMaybe<Scalars['Boolean']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaTrendSort>>>;
+  trending?: InputMaybe<Scalars['Int']['input']>;
+  trending_greater?: InputMaybe<Scalars['Int']['input']>;
+  trending_lesser?: InputMaybe<Scalars['Int']['input']>;
+  trending_not?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_greater?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_lesser?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_not?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageMutualFollowersArgs = {
-  sort: InputMaybe<Array<InputMaybe<UserSort>>>;
+  sort?: InputMaybe<Array<InputMaybe<UserSort>>>;
   userId: Scalars['Int']['input'];
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageNotificationsArgs = {
-  resetNotificationCount: InputMaybe<Scalars['Boolean']['input']>;
-  type: InputMaybe<NotificationType>;
-  type_in: InputMaybe<Array<InputMaybe<NotificationType>>>;
+  resetNotificationCount?: InputMaybe<Scalars['Boolean']['input']>;
+  type?: InputMaybe<NotificationType>;
+  type_in?: InputMaybe<Array<InputMaybe<NotificationType>>>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageRecommendationsArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaRecommendationId: InputMaybe<Scalars['Int']['input']>;
-  onList: InputMaybe<Scalars['Boolean']['input']>;
-  rating: InputMaybe<Scalars['Int']['input']>;
-  rating_greater: InputMaybe<Scalars['Int']['input']>;
-  rating_lesser: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<RecommendationSort>>>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaRecommendationId?: InputMaybe<Scalars['Int']['input']>;
+  onList?: InputMaybe<Scalars['Boolean']['input']>;
+  rating?: InputMaybe<Scalars['Int']['input']>;
+  rating_greater?: InputMaybe<Scalars['Int']['input']>;
+  rating_lesser?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<RecommendationSort>>>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageReviewsArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaType: InputMaybe<MediaType>;
-  sort: InputMaybe<Array<InputMaybe<ReviewSort>>>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaType?: InputMaybe<MediaType>;
+  sort?: InputMaybe<Array<InputMaybe<ReviewSort>>>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageStaffArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  isBirthday: InputMaybe<Scalars['Boolean']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<StaffSort>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  isBirthday?: InputMaybe<Scalars['Boolean']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<StaffSort>>>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageStudiosArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<StudioSort>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<StudioSort>>>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageThreadCommentsArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<ThreadCommentSort>>>;
-  threadId: InputMaybe<Scalars['Int']['input']>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<ThreadCommentSort>>>;
+  threadId?: InputMaybe<Scalars['Int']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageThreadsArgs = {
-  categoryId: InputMaybe<Scalars['Int']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaCategoryId: InputMaybe<Scalars['Int']['input']>;
-  replyUserId: InputMaybe<Scalars['Int']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<ThreadSort>>>;
-  subscribed: InputMaybe<Scalars['Boolean']['input']>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  categoryId?: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaCategoryId?: InputMaybe<Scalars['Int']['input']>;
+  replyUserId?: InputMaybe<Scalars['Int']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<ThreadSort>>>;
+  subscribed?: InputMaybe<Scalars['Boolean']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Page of data. Limited to a max depth of 5000 entries. This is calculated as the page parameter multiplied by the perPage parameter. */
 export type PageUsersArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  isModerator: InputMaybe<Scalars['Boolean']['input']>;
-  name: InputMaybe<Scalars['String']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserSort>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  isModerator?: InputMaybe<Scalars['Boolean']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserSort>>>;
 };
 
 export type PageInfo = {
+  __typename?: 'PageInfo';
   /** The current page */
   currentPage: Maybe<Scalars['Int']['output']>;
   /** If there is another page */
@@ -3091,11 +3192,13 @@ export type PageInfo = {
 
 /** Provides the parsed markdown as html */
 export type ParsedMarkdown = {
+  __typename?: 'ParsedMarkdown';
   /** The parsed markdown as html */
   html: Maybe<Scalars['String']['output']>;
 };
 
 export type Query = {
+  __typename?: 'Query';
   /** Activity query */
   Activity: Maybe<ActivityUnion>;
   /** Activity reply query */
@@ -3158,371 +3261,372 @@ export type Query = {
 
 
 export type QueryActivityArgs = {
-  createdAt: InputMaybe<Scalars['Int']['input']>;
-  createdAt_greater: InputMaybe<Scalars['Int']['input']>;
-  createdAt_lesser: InputMaybe<Scalars['Int']['input']>;
-  hasReplies: InputMaybe<Scalars['Boolean']['input']>;
-  hasRepliesOrTypeText: InputMaybe<Scalars['Boolean']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  isFollowing: InputMaybe<Scalars['Boolean']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId_not: InputMaybe<Scalars['Int']['input']>;
-  mediaId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  messengerId: InputMaybe<Scalars['Int']['input']>;
-  messengerId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  messengerId_not: InputMaybe<Scalars['Int']['input']>;
-  messengerId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  sort: InputMaybe<Array<InputMaybe<ActivitySort>>>;
-  type: InputMaybe<ActivityType>;
-  type_in: InputMaybe<Array<InputMaybe<ActivityType>>>;
-  type_not: InputMaybe<ActivityType>;
-  type_not_in: InputMaybe<Array<InputMaybe<ActivityType>>>;
-  userId: InputMaybe<Scalars['Int']['input']>;
-  userId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  userId_not: InputMaybe<Scalars['Int']['input']>;
-  userId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  createdAt?: InputMaybe<Scalars['Int']['input']>;
+  createdAt_greater?: InputMaybe<Scalars['Int']['input']>;
+  createdAt_lesser?: InputMaybe<Scalars['Int']['input']>;
+  hasReplies?: InputMaybe<Scalars['Boolean']['input']>;
+  hasRepliesOrTypeText?: InputMaybe<Scalars['Boolean']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  isFollowing?: InputMaybe<Scalars['Boolean']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId_not?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  messengerId?: InputMaybe<Scalars['Int']['input']>;
+  messengerId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  messengerId_not?: InputMaybe<Scalars['Int']['input']>;
+  messengerId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  sort?: InputMaybe<Array<InputMaybe<ActivitySort>>>;
+  type?: InputMaybe<ActivityType>;
+  type_in?: InputMaybe<Array<InputMaybe<ActivityType>>>;
+  type_not?: InputMaybe<ActivityType>;
+  type_not_in?: InputMaybe<Array<InputMaybe<ActivityType>>>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
+  userId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  userId_not?: InputMaybe<Scalars['Int']['input']>;
+  userId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
 };
 
 
 export type QueryActivityReplyArgs = {
-  activityId: InputMaybe<Scalars['Int']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
+  activityId?: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type QueryAiringScheduleArgs = {
-  airingAt: InputMaybe<Scalars['Int']['input']>;
-  airingAt_greater: InputMaybe<Scalars['Int']['input']>;
-  airingAt_lesser: InputMaybe<Scalars['Int']['input']>;
-  episode: InputMaybe<Scalars['Int']['input']>;
-  episode_greater: InputMaybe<Scalars['Int']['input']>;
-  episode_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  episode_lesser: InputMaybe<Scalars['Int']['input']>;
-  episode_not: InputMaybe<Scalars['Int']['input']>;
-  episode_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId_not: InputMaybe<Scalars['Int']['input']>;
-  mediaId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  notYetAired: InputMaybe<Scalars['Boolean']['input']>;
-  sort: InputMaybe<Array<InputMaybe<AiringSort>>>;
+  airingAt?: InputMaybe<Scalars['Int']['input']>;
+  airingAt_greater?: InputMaybe<Scalars['Int']['input']>;
+  airingAt_lesser?: InputMaybe<Scalars['Int']['input']>;
+  episode?: InputMaybe<Scalars['Int']['input']>;
+  episode_greater?: InputMaybe<Scalars['Int']['input']>;
+  episode_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  episode_lesser?: InputMaybe<Scalars['Int']['input']>;
+  episode_not?: InputMaybe<Scalars['Int']['input']>;
+  episode_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId_not?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  notYetAired?: InputMaybe<Scalars['Boolean']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<AiringSort>>>;
 };
 
 
 export type QueryCharacterArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  isBirthday: InputMaybe<Scalars['Boolean']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<CharacterSort>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  isBirthday?: InputMaybe<Scalars['Boolean']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<CharacterSort>>>;
 };
 
 
 export type QueryExternalLinkSourceCollectionArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  mediaType: InputMaybe<ExternalLinkMediaType>;
-  type: InputMaybe<ExternalLinkType>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  mediaType?: InputMaybe<ExternalLinkMediaType>;
+  type?: InputMaybe<ExternalLinkType>;
 };
 
 
 export type QueryFollowerArgs = {
-  sort: InputMaybe<Array<InputMaybe<UserSort>>>;
+  sort?: InputMaybe<Array<InputMaybe<UserSort>>>;
   userId: Scalars['Int']['input'];
 };
 
 
 export type QueryFollowingArgs = {
-  sort: InputMaybe<Array<InputMaybe<UserSort>>>;
+  sort?: InputMaybe<Array<InputMaybe<UserSort>>>;
   userId: Scalars['Int']['input'];
 };
 
 
 export type QueryLikeArgs = {
-  likeableId: InputMaybe<Scalars['Int']['input']>;
-  type: InputMaybe<LikeableType>;
+  likeableId?: InputMaybe<Scalars['Int']['input']>;
+  type?: InputMaybe<LikeableType>;
 };
 
 
 export type QueryMarkdownArgs = {
-  htmlVersion: InputMaybe<Scalars['Int']['input']>;
+  htmlVersion?: InputMaybe<Scalars['Int']['input']>;
   markdown: Scalars['String']['input'];
 };
 
 
 export type QueryMediaArgs = {
-  averageScore: InputMaybe<Scalars['Int']['input']>;
-  averageScore_greater: InputMaybe<Scalars['Int']['input']>;
-  averageScore_lesser: InputMaybe<Scalars['Int']['input']>;
-  averageScore_not: InputMaybe<Scalars['Int']['input']>;
-  chapters: InputMaybe<Scalars['Int']['input']>;
-  chapters_greater: InputMaybe<Scalars['Int']['input']>;
-  chapters_lesser: InputMaybe<Scalars['Int']['input']>;
-  countryOfOrigin: InputMaybe<Scalars['CountryCode']['input']>;
-  countryOfOrigin_in: InputMaybe<Array<InputMaybe<Scalars['CountryCode']['input']>>>;
-  countryOfOrigin_not_in: InputMaybe<Array<InputMaybe<Scalars['CountryCode']['input']>>>;
-  duration: InputMaybe<Scalars['Int']['input']>;
-  duration_greater: InputMaybe<Scalars['Int']['input']>;
-  duration_lesser: InputMaybe<Scalars['Int']['input']>;
-  endDate: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  endDate_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  endDate_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  endDate_like: InputMaybe<Scalars['String']['input']>;
-  episodes: InputMaybe<Scalars['Int']['input']>;
-  episodes_greater: InputMaybe<Scalars['Int']['input']>;
-  episodes_lesser: InputMaybe<Scalars['Int']['input']>;
-  format: InputMaybe<MediaFormat>;
-  format_in: InputMaybe<Array<InputMaybe<MediaFormat>>>;
-  format_not: InputMaybe<MediaFormat>;
-  format_not_in: InputMaybe<Array<InputMaybe<MediaFormat>>>;
-  genre: InputMaybe<Scalars['String']['input']>;
-  genre_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  genre_not_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  idMal: InputMaybe<Scalars['Int']['input']>;
-  idMal_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  idMal_not: InputMaybe<Scalars['Int']['input']>;
-  idMal_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  isAdult: InputMaybe<Scalars['Boolean']['input']>;
-  isLicensed: InputMaybe<Scalars['Boolean']['input']>;
-  licensedBy: InputMaybe<Scalars['String']['input']>;
-  licensedById: InputMaybe<Scalars['Int']['input']>;
-  licensedById_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  licensedBy_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  minimumTagRank: InputMaybe<Scalars['Int']['input']>;
-  onList: InputMaybe<Scalars['Boolean']['input']>;
-  popularity: InputMaybe<Scalars['Int']['input']>;
-  popularity_greater: InputMaybe<Scalars['Int']['input']>;
-  popularity_lesser: InputMaybe<Scalars['Int']['input']>;
-  popularity_not: InputMaybe<Scalars['Int']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  season: InputMaybe<MediaSeason>;
-  seasonYear: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaSort>>>;
-  source: InputMaybe<MediaSource>;
-  source_in: InputMaybe<Array<InputMaybe<MediaSource>>>;
-  startDate: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startDate_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startDate_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startDate_like: InputMaybe<Scalars['String']['input']>;
-  status: InputMaybe<MediaStatus>;
-  status_in: InputMaybe<Array<InputMaybe<MediaStatus>>>;
-  status_not: InputMaybe<MediaStatus>;
-  status_not_in: InputMaybe<Array<InputMaybe<MediaStatus>>>;
-  tag: InputMaybe<Scalars['String']['input']>;
-  tagCategory: InputMaybe<Scalars['String']['input']>;
-  tagCategory_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  tagCategory_not_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  tag_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  tag_not_in: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  type: InputMaybe<MediaType>;
-  volumes: InputMaybe<Scalars['Int']['input']>;
-  volumes_greater: InputMaybe<Scalars['Int']['input']>;
-  volumes_lesser: InputMaybe<Scalars['Int']['input']>;
-  weightedScore: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_greater: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_lesser: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_not: InputMaybe<Scalars['Int']['input']>;
+  averageScore?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_greater?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_lesser?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_not?: InputMaybe<Scalars['Int']['input']>;
+  chapters?: InputMaybe<Scalars['Int']['input']>;
+  chapters_greater?: InputMaybe<Scalars['Int']['input']>;
+  chapters_lesser?: InputMaybe<Scalars['Int']['input']>;
+  countryOfOrigin?: InputMaybe<Scalars['CountryCode']['input']>;
+  countryOfOrigin_in?: InputMaybe<Array<InputMaybe<Scalars['CountryCode']['input']>>>;
+  countryOfOrigin_not_in?: InputMaybe<Array<InputMaybe<Scalars['CountryCode']['input']>>>;
+  duration?: InputMaybe<Scalars['Int']['input']>;
+  duration_greater?: InputMaybe<Scalars['Int']['input']>;
+  duration_lesser?: InputMaybe<Scalars['Int']['input']>;
+  endDate?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  endDate_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  endDate_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  endDate_like?: InputMaybe<Scalars['String']['input']>;
+  episodes?: InputMaybe<Scalars['Int']['input']>;
+  episodes_greater?: InputMaybe<Scalars['Int']['input']>;
+  episodes_lesser?: InputMaybe<Scalars['Int']['input']>;
+  format?: InputMaybe<MediaFormat>;
+  format_in?: InputMaybe<Array<InputMaybe<MediaFormat>>>;
+  format_not?: InputMaybe<MediaFormat>;
+  format_not_in?: InputMaybe<Array<InputMaybe<MediaFormat>>>;
+  genre?: InputMaybe<Scalars['String']['input']>;
+  genre_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  genre_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  idMal?: InputMaybe<Scalars['Int']['input']>;
+  idMal_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  idMal_not?: InputMaybe<Scalars['Int']['input']>;
+  idMal_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  isAdult?: InputMaybe<Scalars['Boolean']['input']>;
+  isLicensed?: InputMaybe<Scalars['Boolean']['input']>;
+  licensedBy?: InputMaybe<Scalars['String']['input']>;
+  licensedById?: InputMaybe<Scalars['Int']['input']>;
+  licensedById_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  licensedBy_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  minimumTagRank?: InputMaybe<Scalars['Int']['input']>;
+  onList?: InputMaybe<Scalars['Boolean']['input']>;
+  popularity?: InputMaybe<Scalars['Int']['input']>;
+  popularity_greater?: InputMaybe<Scalars['Int']['input']>;
+  popularity_lesser?: InputMaybe<Scalars['Int']['input']>;
+  popularity_not?: InputMaybe<Scalars['Int']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  season?: InputMaybe<MediaSeason>;
+  seasonYear?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaSort>>>;
+  source?: InputMaybe<MediaSource>;
+  source_in?: InputMaybe<Array<InputMaybe<MediaSource>>>;
+  startDate?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startDate_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startDate_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startDate_like?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<MediaStatus>;
+  status_in?: InputMaybe<Array<InputMaybe<MediaStatus>>>;
+  status_not?: InputMaybe<MediaStatus>;
+  status_not_in?: InputMaybe<Array<InputMaybe<MediaStatus>>>;
+  tag?: InputMaybe<Scalars['String']['input']>;
+  tagCategory?: InputMaybe<Scalars['String']['input']>;
+  tagCategory_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  tagCategory_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  tag_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  tag_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  type?: InputMaybe<MediaType>;
+  volumes?: InputMaybe<Scalars['Int']['input']>;
+  volumes_greater?: InputMaybe<Scalars['Int']['input']>;
+  volumes_lesser?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_greater?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_lesser?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_not?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type QueryMediaListArgs = {
-  compareWithAuthList: InputMaybe<Scalars['Boolean']['input']>;
-  completedAt: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  completedAt_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  completedAt_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  completedAt_like: InputMaybe<Scalars['String']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  isFollowing: InputMaybe<Scalars['Boolean']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  notes: InputMaybe<Scalars['String']['input']>;
-  notes_like: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaListSort>>>;
-  startedAt: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startedAt_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startedAt_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startedAt_like: InputMaybe<Scalars['String']['input']>;
-  status: InputMaybe<MediaListStatus>;
-  status_in: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
-  status_not: InputMaybe<MediaListStatus>;
-  status_not_in: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
-  type: InputMaybe<MediaType>;
-  userId: InputMaybe<Scalars['Int']['input']>;
-  userId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  userName: InputMaybe<Scalars['String']['input']>;
+  compareWithAuthList?: InputMaybe<Scalars['Boolean']['input']>;
+  completedAt?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  completedAt_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  completedAt_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  completedAt_like?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  isFollowing?: InputMaybe<Scalars['Boolean']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  notes?: InputMaybe<Scalars['String']['input']>;
+  notes_like?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaListSort>>>;
+  startedAt?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startedAt_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startedAt_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startedAt_like?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<MediaListStatus>;
+  status_in?: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
+  status_not?: InputMaybe<MediaListStatus>;
+  status_not_in?: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
+  type?: InputMaybe<MediaType>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
+  userId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  userName?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type QueryMediaListCollectionArgs = {
-  chunk: InputMaybe<Scalars['Int']['input']>;
-  completedAt: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  completedAt_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  completedAt_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  completedAt_like: InputMaybe<Scalars['String']['input']>;
-  forceSingleCompletedList: InputMaybe<Scalars['Boolean']['input']>;
-  notes: InputMaybe<Scalars['String']['input']>;
-  notes_like: InputMaybe<Scalars['String']['input']>;
-  perChunk: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaListSort>>>;
-  startedAt: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startedAt_greater: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startedAt_lesser: InputMaybe<Scalars['FuzzyDateInt']['input']>;
-  startedAt_like: InputMaybe<Scalars['String']['input']>;
-  status: InputMaybe<MediaListStatus>;
-  status_in: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
-  status_not: InputMaybe<MediaListStatus>;
-  status_not_in: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
-  type: InputMaybe<MediaType>;
-  userId: InputMaybe<Scalars['Int']['input']>;
-  userName: InputMaybe<Scalars['String']['input']>;
+  chunk?: InputMaybe<Scalars['Int']['input']>;
+  completedAt?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  completedAt_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  completedAt_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  completedAt_like?: InputMaybe<Scalars['String']['input']>;
+  forceSingleCompletedList?: InputMaybe<Scalars['Boolean']['input']>;
+  notes?: InputMaybe<Scalars['String']['input']>;
+  notes_like?: InputMaybe<Scalars['String']['input']>;
+  perChunk?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaListSort>>>;
+  startedAt?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startedAt_greater?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startedAt_lesser?: InputMaybe<Scalars['FuzzyDateInt']['input']>;
+  startedAt_like?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<MediaListStatus>;
+  status_in?: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
+  status_not?: InputMaybe<MediaListStatus>;
+  status_not_in?: InputMaybe<Array<InputMaybe<MediaListStatus>>>;
+  type?: InputMaybe<MediaType>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
+  userName?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type QueryMediaTagCollectionArgs = {
-  status: InputMaybe<Scalars['Int']['input']>;
+  status?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type QueryMediaTrendArgs = {
-  averageScore: InputMaybe<Scalars['Int']['input']>;
-  averageScore_greater: InputMaybe<Scalars['Int']['input']>;
-  averageScore_lesser: InputMaybe<Scalars['Int']['input']>;
-  averageScore_not: InputMaybe<Scalars['Int']['input']>;
-  date: InputMaybe<Scalars['Int']['input']>;
-  date_greater: InputMaybe<Scalars['Int']['input']>;
-  date_lesser: InputMaybe<Scalars['Int']['input']>;
-  episode: InputMaybe<Scalars['Int']['input']>;
-  episode_greater: InputMaybe<Scalars['Int']['input']>;
-  episode_lesser: InputMaybe<Scalars['Int']['input']>;
-  episode_not: InputMaybe<Scalars['Int']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaId_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaId_not: InputMaybe<Scalars['Int']['input']>;
-  mediaId_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  popularity: InputMaybe<Scalars['Int']['input']>;
-  popularity_greater: InputMaybe<Scalars['Int']['input']>;
-  popularity_lesser: InputMaybe<Scalars['Int']['input']>;
-  popularity_not: InputMaybe<Scalars['Int']['input']>;
-  releasing: InputMaybe<Scalars['Boolean']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaTrendSort>>>;
-  trending: InputMaybe<Scalars['Int']['input']>;
-  trending_greater: InputMaybe<Scalars['Int']['input']>;
-  trending_lesser: InputMaybe<Scalars['Int']['input']>;
-  trending_not: InputMaybe<Scalars['Int']['input']>;
-  weightedScore: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_greater: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_lesser: InputMaybe<Scalars['Int']['input']>;
-  weightedScore_not: InputMaybe<Scalars['Int']['input']>;
+  averageScore?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_greater?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_lesser?: InputMaybe<Scalars['Int']['input']>;
+  averageScore_not?: InputMaybe<Scalars['Int']['input']>;
+  date?: InputMaybe<Scalars['Int']['input']>;
+  date_greater?: InputMaybe<Scalars['Int']['input']>;
+  date_lesser?: InputMaybe<Scalars['Int']['input']>;
+  episode?: InputMaybe<Scalars['Int']['input']>;
+  episode_greater?: InputMaybe<Scalars['Int']['input']>;
+  episode_lesser?: InputMaybe<Scalars['Int']['input']>;
+  episode_not?: InputMaybe<Scalars['Int']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaId_not?: InputMaybe<Scalars['Int']['input']>;
+  mediaId_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  popularity?: InputMaybe<Scalars['Int']['input']>;
+  popularity_greater?: InputMaybe<Scalars['Int']['input']>;
+  popularity_lesser?: InputMaybe<Scalars['Int']['input']>;
+  popularity_not?: InputMaybe<Scalars['Int']['input']>;
+  releasing?: InputMaybe<Scalars['Boolean']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaTrendSort>>>;
+  trending?: InputMaybe<Scalars['Int']['input']>;
+  trending_greater?: InputMaybe<Scalars['Int']['input']>;
+  trending_lesser?: InputMaybe<Scalars['Int']['input']>;
+  trending_not?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_greater?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_lesser?: InputMaybe<Scalars['Int']['input']>;
+  weightedScore_not?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type QueryMutualFollowerArgs = {
-  sort: InputMaybe<Array<InputMaybe<UserSort>>>;
+  sort?: InputMaybe<Array<InputMaybe<UserSort>>>;
   userId: Scalars['Int']['input'];
 };
 
 
 export type QueryNotificationArgs = {
-  resetNotificationCount: InputMaybe<Scalars['Boolean']['input']>;
-  type: InputMaybe<NotificationType>;
-  type_in: InputMaybe<Array<InputMaybe<NotificationType>>>;
+  resetNotificationCount?: InputMaybe<Scalars['Boolean']['input']>;
+  type?: InputMaybe<NotificationType>;
+  type_in?: InputMaybe<Array<InputMaybe<NotificationType>>>;
 };
 
 
 export type QueryPageArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type QueryRecommendationArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaRecommendationId: InputMaybe<Scalars['Int']['input']>;
-  onList: InputMaybe<Scalars['Boolean']['input']>;
-  rating: InputMaybe<Scalars['Int']['input']>;
-  rating_greater: InputMaybe<Scalars['Int']['input']>;
-  rating_lesser: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<RecommendationSort>>>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaRecommendationId?: InputMaybe<Scalars['Int']['input']>;
+  onList?: InputMaybe<Scalars['Boolean']['input']>;
+  rating?: InputMaybe<Scalars['Int']['input']>;
+  rating_greater?: InputMaybe<Scalars['Int']['input']>;
+  rating_lesser?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<RecommendationSort>>>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type QueryReviewArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  mediaId: InputMaybe<Scalars['Int']['input']>;
-  mediaType: InputMaybe<MediaType>;
-  sort: InputMaybe<Array<InputMaybe<ReviewSort>>>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  mediaId?: InputMaybe<Scalars['Int']['input']>;
+  mediaType?: InputMaybe<MediaType>;
+  sort?: InputMaybe<Array<InputMaybe<ReviewSort>>>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type QueryStaffArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  isBirthday: InputMaybe<Scalars['Boolean']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<StaffSort>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  isBirthday?: InputMaybe<Scalars['Boolean']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<StaffSort>>>;
 };
 
 
 export type QueryStudioArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  id_not: InputMaybe<Scalars['Int']['input']>;
-  id_not_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<StudioSort>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  id_not?: InputMaybe<Scalars['Int']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<StudioSort>>>;
 };
 
 
 export type QueryThreadArgs = {
-  categoryId: InputMaybe<Scalars['Int']['input']>;
-  id: InputMaybe<Scalars['Int']['input']>;
-  id_in: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  mediaCategoryId: InputMaybe<Scalars['Int']['input']>;
-  replyUserId: InputMaybe<Scalars['Int']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<ThreadSort>>>;
-  subscribed: InputMaybe<Scalars['Boolean']['input']>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  categoryId?: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  mediaCategoryId?: InputMaybe<Scalars['Int']['input']>;
+  replyUserId?: InputMaybe<Scalars['Int']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<ThreadSort>>>;
+  subscribed?: InputMaybe<Scalars['Boolean']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type QueryThreadCommentArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<ThreadCommentSort>>>;
-  threadId: InputMaybe<Scalars['Int']['input']>;
-  userId: InputMaybe<Scalars['Int']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<ThreadCommentSort>>>;
+  threadId?: InputMaybe<Scalars['Int']['input']>;
+  userId?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type QueryUserArgs = {
-  id: InputMaybe<Scalars['Int']['input']>;
-  isModerator: InputMaybe<Scalars['Boolean']['input']>;
-  name: InputMaybe<Scalars['String']['input']>;
-  search: InputMaybe<Scalars['String']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserSort>>>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  isModerator?: InputMaybe<Scalars['Boolean']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserSort>>>;
 };
 
 /** Media recommendation */
 export type Recommendation = {
+  __typename?: 'Recommendation';
   /** The id of the recommendation */
   id: Scalars['Int']['output'];
   /** The media the recommendation is from */
@@ -3538,6 +3642,7 @@ export type Recommendation = {
 };
 
 export type RecommendationConnection = {
+  __typename?: 'RecommendationConnection';
   edges: Maybe<Array<Maybe<RecommendationEdge>>>;
   nodes: Maybe<Array<Maybe<Recommendation>>>;
   /** The pagination information */
@@ -3546,26 +3651,30 @@ export type RecommendationConnection = {
 
 /** Recommendation connection edge */
 export type RecommendationEdge = {
+  __typename?: 'RecommendationEdge';
   node: Maybe<Recommendation>;
 };
 
 /** Recommendation rating enums */
-export enum RecommendationRating {
-  NoRating = 'NO_RATING',
-  RateDown = 'RATE_DOWN',
-  RateUp = 'RATE_UP'
-}
+export const RecommendationRating = {
+  NoRating: 'NO_RATING',
+  RateDown: 'RATE_DOWN',
+  RateUp: 'RATE_UP'
+} as const;
 
+export type RecommendationRating = typeof RecommendationRating[keyof typeof RecommendationRating];
 /** Recommendation sort enums */
-export enum RecommendationSort {
-  Id = 'ID',
-  IdDesc = 'ID_DESC',
-  Rating = 'RATING',
-  RatingDesc = 'RATING_DESC'
-}
+export const RecommendationSort = {
+  Id: 'ID',
+  IdDesc: 'ID_DESC',
+  Rating: 'RATING',
+  RatingDesc: 'RATING_DESC'
+} as const;
 
+export type RecommendationSort = typeof RecommendationSort[keyof typeof RecommendationSort];
 /** Notification for when new media is added to the site */
 export type RelatedMediaAdditionNotification = {
+  __typename?: 'RelatedMediaAdditionNotification';
   /** The notification context text */
   context: Maybe<Scalars['String']['output']>;
   /** The time the notification was created at */
@@ -3581,6 +3690,7 @@ export type RelatedMediaAdditionNotification = {
 };
 
 export type Report = {
+  __typename?: 'Report';
   assignee: Maybe<User>;
   cleared: Maybe<Scalars['Boolean']['output']>;
   /** When the entry data was created */
@@ -3593,6 +3703,7 @@ export type Report = {
 
 /** A Review that features in an anime or manga */
 export type Review = {
+  __typename?: 'Review';
   /** The main review body text */
   body: Maybe<Scalars['String']['output']>;
   /** The time of the thread creation */
@@ -3630,11 +3741,12 @@ export type Review = {
 
 /** A Review that features in an anime or manga */
 export type ReviewBodyArgs = {
-  asHtml: InputMaybe<Scalars['Boolean']['input']>;
-  htmlVersion: InputMaybe<Scalars['Int']['input']>;
+  asHtml?: InputMaybe<Scalars['Boolean']['input']>;
+  htmlVersion?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type ReviewConnection = {
+  __typename?: 'ReviewConnection';
   edges: Maybe<Array<Maybe<ReviewEdge>>>;
   nodes: Maybe<Array<Maybe<Review>>>;
   /** The pagination information */
@@ -3643,34 +3755,36 @@ export type ReviewConnection = {
 
 /** Review connection edge */
 export type ReviewEdge = {
+  __typename?: 'ReviewEdge';
   node: Maybe<Review>;
 };
 
 /** Review rating enums */
-export enum ReviewRating {
-  DownVote = 'DOWN_VOTE',
-  NoVote = 'NO_VOTE',
-  UpVote = 'UP_VOTE'
-}
+export const ReviewRating = {
+  DownVote: 'DOWN_VOTE',
+  NoVote: 'NO_VOTE',
+  UpVote: 'UP_VOTE'
+} as const;
 
+export type ReviewRating = typeof ReviewRating[keyof typeof ReviewRating];
 /** Review sort enums */
-export enum ReviewSort {
-  /** @deprecated Use ID instead */
-  CreatedAt = 'CREATED_AT',
-  /** @deprecated Use ID_DESC instead */
-  CreatedAtDesc = 'CREATED_AT_DESC',
-  Id = 'ID',
-  IdDesc = 'ID_DESC',
-  Rating = 'RATING',
-  RatingDesc = 'RATING_DESC',
-  Score = 'SCORE',
-  ScoreDesc = 'SCORE_DESC',
-  UpdatedAt = 'UPDATED_AT',
-  UpdatedAtDesc = 'UPDATED_AT_DESC'
-}
+export const ReviewSort = {
+  CreatedAt: 'CREATED_AT',
+  CreatedAtDesc: 'CREATED_AT_DESC',
+  Id: 'ID',
+  IdDesc: 'ID_DESC',
+  Rating: 'RATING',
+  RatingDesc: 'RATING_DESC',
+  Score: 'SCORE',
+  ScoreDesc: 'SCORE_DESC',
+  UpdatedAt: 'UPDATED_AT',
+  UpdatedAtDesc: 'UPDATED_AT_DESC'
+} as const;
 
+export type ReviewSort = typeof ReviewSort[keyof typeof ReviewSort];
 /** Feed of mod edit activity */
 export type RevisionHistory = {
+  __typename?: 'RevisionHistory';
   /** The action taken on the objects */
   action: Maybe<RevisionHistoryAction>;
   /** A JSON object of the fields that changed */
@@ -3694,33 +3808,37 @@ export type RevisionHistory = {
 };
 
 /** Revision history actions */
-export enum RevisionHistoryAction {
-  Create = 'CREATE',
-  Edit = 'EDIT'
-}
+export const RevisionHistoryAction = {
+  Create: 'CREATE',
+  Edit: 'EDIT'
+} as const;
 
+export type RevisionHistoryAction = typeof RevisionHistoryAction[keyof typeof RevisionHistoryAction];
 /** A user's list score distribution. */
 export type ScoreDistribution = {
+  __typename?: 'ScoreDistribution';
   /** The amount of list entries with this score */
   amount: Maybe<Scalars['Int']['output']>;
   score: Maybe<Scalars['Int']['output']>;
 };
 
 /** Media list scoring type */
-export enum ScoreFormat {
+export const ScoreFormat = {
   /** An integer from 0-3. Should be represented in Smileys. 0 => No Score, 1 => :(, 2 => :|, 3 => :) */
-  Point_3 = 'POINT_3',
+  Point_3: 'POINT_3',
   /** An integer from 0-5. Should be represented in Stars */
-  Point_5 = 'POINT_5',
+  Point_5: 'POINT_5',
   /** An integer from 0-10 */
-  Point_10 = 'POINT_10',
+  Point_10: 'POINT_10',
   /** A float from 0-10 with 1 decimal place */
-  Point_10Decimal = 'POINT_10_DECIMAL',
+  Point_10Decimal: 'POINT_10_DECIMAL',
   /** An integer from 0-100 */
-  Point_100 = 'POINT_100'
-}
+  Point_100: 'POINT_100'
+} as const;
 
+export type ScoreFormat = typeof ScoreFormat[keyof typeof ScoreFormat];
 export type SiteStatistics = {
+  __typename?: 'SiteStatistics';
   anime: Maybe<SiteTrendConnection>;
   characters: Maybe<SiteTrendConnection>;
   manga: Maybe<SiteTrendConnection>;
@@ -3732,55 +3850,56 @@ export type SiteStatistics = {
 
 
 export type SiteStatisticsAnimeArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
 };
 
 
 export type SiteStatisticsCharactersArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
 };
 
 
 export type SiteStatisticsMangaArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
 };
 
 
 export type SiteStatisticsReviewsArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
 };
 
 
 export type SiteStatisticsStaffArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
 };
 
 
 export type SiteStatisticsStudiosArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
 };
 
 
 export type SiteStatisticsUsersArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<SiteTrendSort>>>;
 };
 
 /** Daily site statistics */
 export type SiteTrend = {
+  __typename?: 'SiteTrend';
   /** The change from yesterday */
   change: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
@@ -3789,6 +3908,7 @@ export type SiteTrend = {
 };
 
 export type SiteTrendConnection = {
+  __typename?: 'SiteTrendConnection';
   edges: Maybe<Array<Maybe<SiteTrendEdge>>>;
   nodes: Maybe<Array<Maybe<SiteTrend>>>;
   /** The pagination information */
@@ -3797,21 +3917,24 @@ export type SiteTrendConnection = {
 
 /** Site trend connection edge */
 export type SiteTrendEdge = {
+  __typename?: 'SiteTrendEdge';
   node: Maybe<SiteTrend>;
 };
 
 /** Site trend sort enums */
-export enum SiteTrendSort {
-  Change = 'CHANGE',
-  ChangeDesc = 'CHANGE_DESC',
-  Count = 'COUNT',
-  CountDesc = 'COUNT_DESC',
-  Date = 'DATE',
-  DateDesc = 'DATE_DESC'
-}
+export const SiteTrendSort = {
+  Change: 'CHANGE',
+  ChangeDesc: 'CHANGE_DESC',
+  Count: 'COUNT',
+  CountDesc: 'COUNT_DESC',
+  Date: 'DATE',
+  DateDesc: 'DATE_DESC'
+} as const;
 
+export type SiteTrendSort = typeof SiteTrendSort[keyof typeof SiteTrendSort];
 /** Voice actors or production staff */
 export type Staff = {
+  __typename?: 'Staff';
   /** The person's age in years */
   age: Maybe<Scalars['Int']['output']>;
   /** The persons blood type */
@@ -3874,38 +3997,39 @@ export type Staff = {
 
 /** Voice actors or production staff */
 export type StaffCharacterMediaArgs = {
-  onList: InputMaybe<Scalars['Boolean']['input']>;
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaSort>>>;
+  onList?: InputMaybe<Scalars['Boolean']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaSort>>>;
 };
 
 
 /** Voice actors or production staff */
 export type StaffCharactersArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<CharacterSort>>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<CharacterSort>>>;
 };
 
 
 /** Voice actors or production staff */
 export type StaffDescriptionArgs = {
-  asHtml: InputMaybe<Scalars['Boolean']['input']>;
-  htmlVersion: InputMaybe<Scalars['Int']['input']>;
+  asHtml?: InputMaybe<Scalars['Boolean']['input']>;
+  htmlVersion?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** Voice actors or production staff */
 export type StaffStaffMediaArgs = {
-  onList: InputMaybe<Scalars['Boolean']['input']>;
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaSort>>>;
-  type: InputMaybe<MediaType>;
+  onList?: InputMaybe<Scalars['Boolean']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaSort>>>;
+  type?: InputMaybe<MediaType>;
 };
 
 export type StaffConnection = {
+  __typename?: 'StaffConnection';
   edges: Maybe<Array<Maybe<StaffEdge>>>;
   nodes: Maybe<Array<Maybe<Staff>>>;
   /** The pagination information */
@@ -3914,6 +4038,7 @@ export type StaffConnection = {
 
 /** Staff connection edge */
 export type StaffEdge = {
+  __typename?: 'StaffEdge';
   /** The order the staff should be displayed from the users favourites */
   favouriteOrder: Maybe<Scalars['Int']['output']>;
   /** The id of the connection */
@@ -3924,6 +4049,7 @@ export type StaffEdge = {
 };
 
 export type StaffImage = {
+  __typename?: 'StaffImage';
   /** The person's image of media at its largest size */
   large: Maybe<Scalars['String']['output']>;
   /** The person's image of media at medium size */
@@ -3931,31 +4057,33 @@ export type StaffImage = {
 };
 
 /** The primary language of the voice actor */
-export enum StaffLanguage {
+export const StaffLanguage = {
   /** English */
-  English = 'ENGLISH',
+  English: 'ENGLISH',
   /** French */
-  French = 'FRENCH',
+  French: 'FRENCH',
   /** German */
-  German = 'GERMAN',
+  German: 'GERMAN',
   /** Hebrew */
-  Hebrew = 'HEBREW',
+  Hebrew: 'HEBREW',
   /** Hungarian */
-  Hungarian = 'HUNGARIAN',
+  Hungarian: 'HUNGARIAN',
   /** Italian */
-  Italian = 'ITALIAN',
+  Italian: 'ITALIAN',
   /** Japanese */
-  Japanese = 'JAPANESE',
+  Japanese: 'JAPANESE',
   /** Korean */
-  Korean = 'KOREAN',
+  Korean: 'KOREAN',
   /** Portuguese */
-  Portuguese = 'PORTUGUESE',
+  Portuguese: 'PORTUGUESE',
   /** Spanish */
-  Spanish = 'SPANISH'
-}
+  Spanish: 'SPANISH'
+} as const;
 
+export type StaffLanguage = typeof StaffLanguage[keyof typeof StaffLanguage];
 /** The names of the staff member */
 export type StaffName = {
+  __typename?: 'StaffName';
   /** Other names the staff member might be referred to as (pen names) */
   alternative: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   /** The person's given name */
@@ -3975,19 +4103,20 @@ export type StaffName = {
 /** The names of the staff member */
 export type StaffNameInput = {
   /** Other names the character might be referred by */
-  alternative: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  alternative?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** The person's given name */
-  first: InputMaybe<Scalars['String']['input']>;
+  first?: InputMaybe<Scalars['String']['input']>;
   /** The person's surname */
-  last: InputMaybe<Scalars['String']['input']>;
+  last?: InputMaybe<Scalars['String']['input']>;
   /** The person's middle name */
-  middle: InputMaybe<Scalars['String']['input']>;
+  middle?: InputMaybe<Scalars['String']['input']>;
   /** The person's full name in their native language */
-  native: InputMaybe<Scalars['String']['input']>;
+  native?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Voice actor role for a character */
 export type StaffRoleType = {
+  __typename?: 'StaffRoleType';
   /** Media specific character name for this voice actor role */
   characterName: Maybe<Scalars['String']['output']>;
   /** Used for grouping roles where multiple dubs exist for the same language. Either dubbing company name or language variant. */
@@ -3999,22 +4128,24 @@ export type StaffRoleType = {
 };
 
 /** Staff sort enums */
-export enum StaffSort {
-  Favourites = 'FAVOURITES',
-  FavouritesDesc = 'FAVOURITES_DESC',
-  Id = 'ID',
-  IdDesc = 'ID_DESC',
-  Language = 'LANGUAGE',
-  LanguageDesc = 'LANGUAGE_DESC',
+export const StaffSort = {
+  Favourites: 'FAVOURITES',
+  FavouritesDesc: 'FAVOURITES_DESC',
+  Id: 'ID',
+  IdDesc: 'ID_DESC',
+  Language: 'LANGUAGE',
+  LanguageDesc: 'LANGUAGE_DESC',
   /** Order manually decided by moderators */
-  Relevance = 'RELEVANCE',
-  Role = 'ROLE',
-  RoleDesc = 'ROLE_DESC',
-  SearchMatch = 'SEARCH_MATCH'
-}
+  Relevance: 'RELEVANCE',
+  Role: 'ROLE',
+  RoleDesc: 'ROLE_DESC',
+  SearchMatch: 'SEARCH_MATCH'
+} as const;
 
+export type StaffSort = typeof StaffSort[keyof typeof StaffSort];
 /** User's staff statistics */
 export type StaffStats = {
+  __typename?: 'StaffStats';
   amount: Maybe<Scalars['Int']['output']>;
   meanScore: Maybe<Scalars['Int']['output']>;
   staff: Maybe<Staff>;
@@ -4024,6 +4155,7 @@ export type StaffStats = {
 
 /** A submission for a staff that features in an anime or manga */
 export type StaffSubmission = {
+  __typename?: 'StaffSubmission';
   /** Data Mod assigned to handle the submission */
   assignee: Maybe<User>;
   /** Filter categories the submission falls into */
@@ -4050,6 +4182,7 @@ export type StaffSubmission = {
 
 /** Notification for when a staff submission is accepted, partially accepted, or rejected */
 export type StaffSubmissionUpdateNotification = {
+  __typename?: 'StaffSubmissionUpdateNotification';
   /** The notification context text */
   contexts: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   /** The time the notification was created at */
@@ -4068,6 +4201,7 @@ export type StaffSubmissionUpdateNotification = {
 
 /** The distribution of the watching/reading status of media or a user's list */
 export type StatusDistribution = {
+  __typename?: 'StatusDistribution';
   /** The amount of entries with this status */
   amount: Maybe<Scalars['Int']['output']>;
   /** The day the activity took place (Unix timestamp) */
@@ -4076,6 +4210,7 @@ export type StatusDistribution = {
 
 /** Animation or production company */
 export type Studio = {
+  __typename?: 'Studio';
   /** The amount of user's who have favourited the studio */
   favourites: Maybe<Scalars['Int']['output']>;
   /** The id of the studio */
@@ -4095,14 +4230,15 @@ export type Studio = {
 
 /** Animation or production company */
 export type StudioMediaArgs = {
-  isMain: InputMaybe<Scalars['Boolean']['input']>;
-  onList: InputMaybe<Scalars['Boolean']['input']>;
-  page: InputMaybe<Scalars['Int']['input']>;
-  perPage: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<MediaSort>>>;
+  isMain?: InputMaybe<Scalars['Boolean']['input']>;
+  onList?: InputMaybe<Scalars['Boolean']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  perPage?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<MediaSort>>>;
 };
 
 export type StudioConnection = {
+  __typename?: 'StudioConnection';
   edges: Maybe<Array<Maybe<StudioEdge>>>;
   nodes: Maybe<Array<Maybe<Studio>>>;
   /** The pagination information */
@@ -4111,6 +4247,7 @@ export type StudioConnection = {
 
 /** Studio connection edge */
 export type StudioEdge = {
+  __typename?: 'StudioEdge';
   /** The order the character should be displayed from the users favourites */
   favouriteOrder: Maybe<Scalars['Int']['output']>;
   /** The id of the connection */
@@ -4121,18 +4258,20 @@ export type StudioEdge = {
 };
 
 /** Studio sort enums */
-export enum StudioSort {
-  Favourites = 'FAVOURITES',
-  FavouritesDesc = 'FAVOURITES_DESC',
-  Id = 'ID',
-  IdDesc = 'ID_DESC',
-  Name = 'NAME',
-  NameDesc = 'NAME_DESC',
-  SearchMatch = 'SEARCH_MATCH'
-}
+export const StudioSort = {
+  Favourites: 'FAVOURITES',
+  FavouritesDesc: 'FAVOURITES_DESC',
+  Id: 'ID',
+  IdDesc: 'ID_DESC',
+  Name: 'NAME',
+  NameDesc: 'NAME_DESC',
+  SearchMatch: 'SEARCH_MATCH'
+} as const;
 
+export type StudioSort = typeof StudioSort[keyof typeof StudioSort];
 /** User's studio statistics */
 export type StudioStats = {
+  __typename?: 'StudioStats';
   amount: Maybe<Scalars['Int']['output']>;
   meanScore: Maybe<Scalars['Int']['output']>;
   studio: Maybe<Studio>;
@@ -4141,21 +4280,24 @@ export type StudioStats = {
 };
 
 /** Submission sort enums */
-export enum SubmissionSort {
-  Id = 'ID',
-  IdDesc = 'ID_DESC'
-}
+export const SubmissionSort = {
+  Id: 'ID',
+  IdDesc: 'ID_DESC'
+} as const;
 
+export type SubmissionSort = typeof SubmissionSort[keyof typeof SubmissionSort];
 /** Submission status */
-export enum SubmissionStatus {
-  Accepted = 'ACCEPTED',
-  PartiallyAccepted = 'PARTIALLY_ACCEPTED',
-  Pending = 'PENDING',
-  Rejected = 'REJECTED'
-}
+export const SubmissionStatus = {
+  Accepted: 'ACCEPTED',
+  PartiallyAccepted: 'PARTIALLY_ACCEPTED',
+  Pending: 'PENDING',
+  Rejected: 'REJECTED'
+} as const;
 
+export type SubmissionStatus = typeof SubmissionStatus[keyof typeof SubmissionStatus];
 /** User's tag statistics */
 export type TagStats = {
+  __typename?: 'TagStats';
   amount: Maybe<Scalars['Int']['output']>;
   meanScore: Maybe<Scalars['Int']['output']>;
   tag: Maybe<MediaTag>;
@@ -4165,6 +4307,7 @@ export type TagStats = {
 
 /** User text activity */
 export type TextActivity = {
+  __typename?: 'TextActivity';
   /** The time the activity was created at */
   createdAt: Scalars['Int']['output'];
   /** The id of the activity */
@@ -4200,12 +4343,13 @@ export type TextActivity = {
 
 /** User text activity */
 export type TextActivityTextArgs = {
-  asHtml: InputMaybe<Scalars['Boolean']['input']>;
-  htmlVersion: InputMaybe<Scalars['Int']['input']>;
+  asHtml?: InputMaybe<Scalars['Boolean']['input']>;
+  htmlVersion?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** Forum Thread */
 export type Thread = {
+  __typename?: 'Thread';
   /** The text body of the thread (Markdown) */
   body: Maybe<Scalars['String']['output']>;
   /** The categories of the thread */
@@ -4255,12 +4399,13 @@ export type Thread = {
 
 /** Forum Thread */
 export type ThreadBodyArgs = {
-  asHtml: InputMaybe<Scalars['Boolean']['input']>;
-  htmlVersion: InputMaybe<Scalars['Int']['input']>;
+  asHtml?: InputMaybe<Scalars['Boolean']['input']>;
+  htmlVersion?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** A forum thread category */
 export type ThreadCategory = {
+  __typename?: 'ThreadCategory';
   /** The id of the category */
   id: Scalars['Int']['output'];
   /** The name of the category */
@@ -4269,6 +4414,7 @@ export type ThreadCategory = {
 
 /** Forum Thread Comment */
 export type ThreadComment = {
+  __typename?: 'ThreadComment';
   /** The comment's child reply comments */
   childComments: Maybe<Scalars['Json']['output']>;
   /** The text content of the comment (Markdown) */
@@ -4302,12 +4448,13 @@ export type ThreadComment = {
 
 /** Forum Thread Comment */
 export type ThreadCommentCommentArgs = {
-  asHtml: InputMaybe<Scalars['Boolean']['input']>;
-  htmlVersion: InputMaybe<Scalars['Int']['input']>;
+  asHtml?: InputMaybe<Scalars['Boolean']['input']>;
+  htmlVersion?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** Notification for when a thread comment is liked */
 export type ThreadCommentLikeNotification = {
+  __typename?: 'ThreadCommentLikeNotification';
   /** The thread comment that was liked */
   comment: Maybe<ThreadComment>;
   /** The id of the activity which was liked */
@@ -4330,6 +4477,7 @@ export type ThreadCommentLikeNotification = {
 
 /** Notification for when authenticated user is @ mentioned in a forum thread comment */
 export type ThreadCommentMentionNotification = {
+  __typename?: 'ThreadCommentMentionNotification';
   /** The thread comment that included the @ mention */
   comment: Maybe<ThreadComment>;
   /** The id of the comment where mentioned */
@@ -4352,6 +4500,7 @@ export type ThreadCommentMentionNotification = {
 
 /** Notification for when a user replies to your forum thread comment */
 export type ThreadCommentReplyNotification = {
+  __typename?: 'ThreadCommentReplyNotification';
   /** The reply thread comment */
   comment: Maybe<ThreadComment>;
   /** The id of the reply comment */
@@ -4373,15 +4522,17 @@ export type ThreadCommentReplyNotification = {
 };
 
 /** Thread comments sort enums */
-export enum ThreadCommentSort {
-  CreatedAt = 'CREATED_AT',
-  CreatedAtDesc = 'CREATED_AT_DESC',
-  Id = 'ID',
-  IdDesc = 'ID_DESC'
-}
+export const ThreadCommentSort = {
+  CreatedAt: 'CREATED_AT',
+  CreatedAtDesc: 'CREATED_AT_DESC',
+  Id: 'ID',
+  IdDesc: 'ID_DESC'
+} as const;
 
+export type ThreadCommentSort = typeof ThreadCommentSort[keyof typeof ThreadCommentSort];
 /** Notification for when a user replies to a subscribed forum thread */
 export type ThreadCommentSubscribedNotification = {
+  __typename?: 'ThreadCommentSubscribedNotification';
   /** The reply thread comment */
   comment: Maybe<ThreadComment>;
   /** The id of the new comment in the subscribed thread */
@@ -4404,6 +4555,7 @@ export type ThreadCommentSubscribedNotification = {
 
 /** Notification for when a thread is liked */
 export type ThreadLikeNotification = {
+  __typename?: 'ThreadLikeNotification';
   /** The liked thread comment */
   comment: Maybe<ThreadComment>;
   /** The notification context text */
@@ -4425,29 +4577,29 @@ export type ThreadLikeNotification = {
 };
 
 /** Thread sort enums */
-export enum ThreadSort {
-  /** @deprecated Use ID instead */
-  CreatedAt = 'CREATED_AT',
-  /** @deprecated Use ID_DESC instead */
-  CreatedAtDesc = 'CREATED_AT_DESC',
-  Id = 'ID',
-  IdDesc = 'ID_DESC',
-  IsSticky = 'IS_STICKY',
-  RepliedAt = 'REPLIED_AT',
-  RepliedAtDesc = 'REPLIED_AT_DESC',
-  ReplyCount = 'REPLY_COUNT',
-  ReplyCountDesc = 'REPLY_COUNT_DESC',
-  SearchMatch = 'SEARCH_MATCH',
-  Title = 'TITLE',
-  TitleDesc = 'TITLE_DESC',
-  UpdatedAt = 'UPDATED_AT',
-  UpdatedAtDesc = 'UPDATED_AT_DESC',
-  ViewCount = 'VIEW_COUNT',
-  ViewCountDesc = 'VIEW_COUNT_DESC'
-}
+export const ThreadSort = {
+  CreatedAt: 'CREATED_AT',
+  CreatedAtDesc: 'CREATED_AT_DESC',
+  Id: 'ID',
+  IdDesc: 'ID_DESC',
+  IsSticky: 'IS_STICKY',
+  RepliedAt: 'REPLIED_AT',
+  RepliedAtDesc: 'REPLIED_AT_DESC',
+  ReplyCount: 'REPLY_COUNT',
+  ReplyCountDesc: 'REPLY_COUNT_DESC',
+  SearchMatch: 'SEARCH_MATCH',
+  Title: 'TITLE',
+  TitleDesc: 'TITLE_DESC',
+  UpdatedAt: 'UPDATED_AT',
+  UpdatedAtDesc: 'UPDATED_AT_DESC',
+  ViewCount: 'VIEW_COUNT',
+  ViewCountDesc: 'VIEW_COUNT_DESC'
+} as const;
 
+export type ThreadSort = typeof ThreadSort[keyof typeof ThreadSort];
 /** A user */
 export type User = {
+  __typename?: 'User';
   /** The bio written by user (Markdown) */
   about: Maybe<Scalars['String']['output']>;
   /** The user's avatar images */
@@ -4464,6 +4616,8 @@ export type User = {
   donatorTier: Maybe<Scalars['Int']['output']>;
   /** The users favourites */
   favourites: Maybe<Favourites>;
+  /** The note sent with a pending follow request. Only set when the user comes from the authenticated user's own requests (FollowRequest, SentFollowRequest, or Page's followRequests and sentFollowRequests). */
+  followRequestNote: Maybe<Scalars['String']['output']>;
   /** The id of the user */
   id: Scalars['Int']['output'];
   /** If the user is blocked by the authenticated user */
@@ -4511,18 +4665,19 @@ export type User = {
 
 /** A user */
 export type UserAboutArgs = {
-  asHtml: InputMaybe<Scalars['Boolean']['input']>;
-  htmlVersion: InputMaybe<Scalars['Int']['input']>;
+  asHtml?: InputMaybe<Scalars['Boolean']['input']>;
+  htmlVersion?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 /** A user */
 export type UserFavouritesArgs = {
-  page: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** A user's activity history stats for the previous 6 months. Refreshes only periodically */
 export type UserActivityHistory = {
+  __typename?: 'UserActivityHistory';
   /** The amount of activity on the day */
   amount: Maybe<Scalars['Int']['output']>;
   /** The day the activity took place (Unix timestamp) */
@@ -4533,6 +4688,7 @@ export type UserActivityHistory = {
 
 /** A user's avatars */
 export type UserAvatar = {
+  __typename?: 'UserAvatar';
   /** The avatar of user at its largest size */
   large: Maybe<Scalars['String']['output']>;
   /** The avatar of user at medium size */
@@ -4540,6 +4696,7 @@ export type UserAvatar = {
 };
 
 export type UserCountryStatistic = {
+  __typename?: 'UserCountryStatistic';
   chaptersRead: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
   country: Maybe<Scalars['CountryCode']['output']>;
@@ -4549,6 +4706,7 @@ export type UserCountryStatistic = {
 };
 
 export type UserFormatStatistic = {
+  __typename?: 'UserFormatStatistic';
   chaptersRead: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
   format: Maybe<MediaFormat>;
@@ -4558,6 +4716,7 @@ export type UserFormatStatistic = {
 };
 
 export type UserGenreStatistic = {
+  __typename?: 'UserGenreStatistic';
   chaptersRead: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
   genre: Maybe<Scalars['String']['output']>;
@@ -4567,6 +4726,7 @@ export type UserGenreStatistic = {
 };
 
 export type UserLengthStatistic = {
+  __typename?: 'UserLengthStatistic';
   chaptersRead: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
   length: Maybe<Scalars['String']['output']>;
@@ -4577,6 +4737,7 @@ export type UserLengthStatistic = {
 
 /** User data for moderators */
 export type UserModData = {
+  __typename?: 'UserModData';
   bans: Maybe<Scalars['Json']['output']>;
   browserAlts: Maybe<Array<Maybe<User>>>;
   counts: Maybe<Scalars['Json']['output']>;
@@ -4587,6 +4748,7 @@ export type UserModData = {
 
 /** A user's general options */
 export type UserOptions = {
+  __typename?: 'UserOptions';
   /** Minutes between activity for them to be merged together. 0 is Never, Above 2 weeks (20160 mins) is Always. */
   activityMergeTime: Maybe<Scalars['Int']['output']>;
   /** Whether the user receives notifications when a show they are watching aires */
@@ -4609,14 +4771,17 @@ export type UserOptions = {
   restrictMessagesToFollowing: Maybe<Scalars['Boolean']['output']>;
   /** The language the user wants to see staff and character names in */
   staffNameLanguage: Maybe<UserStaffNameLanguage>;
-  /** The user's timezone offset (Auth user only) */
+  /** The user's timezone offset. When timezoneName is set, this is that zone's current offset, which changes with daylight saving (Auth user only) */
   timezone: Maybe<Scalars['String']['output']>;
+  /** The user's IANA timezone name, e.g. America/New_York (Auth user only) */
+  timezoneName: Maybe<Scalars['String']['output']>;
   /** The language the user wants to see media titles in */
   titleLanguage: Maybe<UserTitleLanguage>;
 };
 
 /** A user's previous name */
 export type UserPreviousName = {
+  __typename?: 'UserPreviousName';
   /** When the user first changed from this name. */
   createdAt: Maybe<Scalars['Int']['output']>;
   /** A previous name of the user. */
@@ -4626,18 +4791,20 @@ export type UserPreviousName = {
 };
 
 /** User's account privacy setting */
-export enum UserPrivacy {
+export const UserPrivacy = {
   /** Only visible to followers the user has approved */
-  FollowerRequests = 'FOLLOWER_REQUESTS',
+  FollowerRequests: 'FOLLOWER_REQUESTS',
   /** Private user */
-  Private = 'PRIVATE',
+  Private: 'PRIVATE',
   /** Public user */
-  Public = 'PUBLIC',
+  Public: 'PUBLIC',
   /** Semi-Public user */
-  SemiPublic = 'SEMI_PUBLIC'
-}
+  SemiPublic: 'SEMI_PUBLIC'
+} as const;
 
+export type UserPrivacy = typeof UserPrivacy[keyof typeof UserPrivacy];
 export type UserReleaseYearStatistic = {
+  __typename?: 'UserReleaseYearStatistic';
   chaptersRead: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
   meanScore: Scalars['Float']['output'];
@@ -4647,6 +4814,7 @@ export type UserReleaseYearStatistic = {
 };
 
 export type UserScoreStatistic = {
+  __typename?: 'UserScoreStatistic';
   chaptersRead: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
   meanScore: Scalars['Float']['output'];
@@ -4656,29 +4824,32 @@ export type UserScoreStatistic = {
 };
 
 /** User sort enums */
-export enum UserSort {
-  ChaptersRead = 'CHAPTERS_READ',
-  ChaptersReadDesc = 'CHAPTERS_READ_DESC',
-  Id = 'ID',
-  IdDesc = 'ID_DESC',
-  SearchMatch = 'SEARCH_MATCH',
-  Username = 'USERNAME',
-  UsernameDesc = 'USERNAME_DESC',
-  WatchedTime = 'WATCHED_TIME',
-  WatchedTimeDesc = 'WATCHED_TIME_DESC'
-}
+export const UserSort = {
+  ChaptersRead: 'CHAPTERS_READ',
+  ChaptersReadDesc: 'CHAPTERS_READ_DESC',
+  Id: 'ID',
+  IdDesc: 'ID_DESC',
+  SearchMatch: 'SEARCH_MATCH',
+  Username: 'USERNAME',
+  UsernameDesc: 'USERNAME_DESC',
+  WatchedTime: 'WATCHED_TIME',
+  WatchedTimeDesc: 'WATCHED_TIME_DESC'
+} as const;
 
+export type UserSort = typeof UserSort[keyof typeof UserSort];
 /** The language the user wants to see staff and character names in */
-export enum UserStaffNameLanguage {
+export const UserStaffNameLanguage = {
   /** The staff or character's name in their native language */
-  Native = 'NATIVE',
+  Native: 'NATIVE',
   /** The romanization of the staff or character's native name */
-  Romaji = 'ROMAJI',
+  Romaji: 'ROMAJI',
   /** The romanization of the staff or character's native name, with western name ordering */
-  RomajiWestern = 'ROMAJI_WESTERN'
-}
+  RomajiWestern: 'ROMAJI_WESTERN'
+} as const;
 
+export type UserStaffNameLanguage = typeof UserStaffNameLanguage[keyof typeof UserStaffNameLanguage];
 export type UserStaffStatistic = {
+  __typename?: 'UserStaffStatistic';
   chaptersRead: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
   meanScore: Scalars['Float']['output'];
@@ -4688,6 +4859,7 @@ export type UserStaffStatistic = {
 };
 
 export type UserStartYearStatistic = {
+  __typename?: 'UserStartYearStatistic';
   chaptersRead: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
   meanScore: Scalars['Float']['output'];
@@ -4697,11 +4869,13 @@ export type UserStartYearStatistic = {
 };
 
 export type UserStatisticTypes = {
+  __typename?: 'UserStatisticTypes';
   anime: Maybe<UserStatistics>;
   manga: Maybe<UserStatistics>;
 };
 
 export type UserStatistics = {
+  __typename?: 'UserStatistics';
   chaptersRead: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
   countries: Maybe<Array<Maybe<UserCountryStatistic>>>;
@@ -4725,90 +4899,92 @@ export type UserStatistics = {
 
 
 export type UserStatisticsCountriesArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
 };
 
 
 export type UserStatisticsFormatsArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
 };
 
 
 export type UserStatisticsGenresArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
 };
 
 
 export type UserStatisticsLengthsArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
 };
 
 
 export type UserStatisticsReleaseYearsArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
 };
 
 
 export type UserStatisticsScoresArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
 };
 
 
 export type UserStatisticsStaffArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
 };
 
 
 export type UserStatisticsStartYearsArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
 };
 
 
 export type UserStatisticsStatusesArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
 };
 
 
 export type UserStatisticsStudiosArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
 };
 
 
 export type UserStatisticsTagsArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
 };
 
 
 export type UserStatisticsVoiceActorsArgs = {
-  limit: InputMaybe<Scalars['Int']['input']>;
-  sort: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Array<InputMaybe<UserStatisticsSort>>>;
 };
 
 /** User statistics sort enum */
-export enum UserStatisticsSort {
-  Count = 'COUNT',
-  CountDesc = 'COUNT_DESC',
-  Id = 'ID',
-  IdDesc = 'ID_DESC',
-  MeanScore = 'MEAN_SCORE',
-  MeanScoreDesc = 'MEAN_SCORE_DESC',
-  Progress = 'PROGRESS',
-  ProgressDesc = 'PROGRESS_DESC'
-}
+export const UserStatisticsSort = {
+  Count: 'COUNT',
+  CountDesc: 'COUNT_DESC',
+  Id: 'ID',
+  IdDesc: 'ID_DESC',
+  MeanScore: 'MEAN_SCORE',
+  MeanScoreDesc: 'MEAN_SCORE_DESC',
+  Progress: 'PROGRESS',
+  ProgressDesc: 'PROGRESS_DESC'
+} as const;
 
+export type UserStatisticsSort = typeof UserStatisticsSort[keyof typeof UserStatisticsSort];
 /** A user's statistics */
 export type UserStats = {
+  __typename?: 'UserStats';
   activityHistory: Maybe<Array<Maybe<UserActivityHistory>>>;
   animeListScores: Maybe<ListScoreStats>;
   animeScoreDistribution: Maybe<Array<Maybe<ScoreDistribution>>>;
@@ -4831,6 +5007,7 @@ export type UserStats = {
 };
 
 export type UserStatusStatistic = {
+  __typename?: 'UserStatusStatistic';
   chaptersRead: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
   meanScore: Scalars['Float']['output'];
@@ -4840,6 +5017,7 @@ export type UserStatusStatistic = {
 };
 
 export type UserStudioStatistic = {
+  __typename?: 'UserStudioStatistic';
   chaptersRead: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
   meanScore: Scalars['Float']['output'];
@@ -4849,6 +5027,7 @@ export type UserStudioStatistic = {
 };
 
 export type UserTagStatistic = {
+  __typename?: 'UserTagStatistic';
   chaptersRead: Scalars['Int']['output'];
   count: Scalars['Int']['output'];
   meanScore: Scalars['Float']['output'];
@@ -4858,22 +5037,24 @@ export type UserTagStatistic = {
 };
 
 /** The language the user wants to see media titles in */
-export enum UserTitleLanguage {
+export const UserTitleLanguage = {
   /** The official english title */
-  English = 'ENGLISH',
+  English: 'ENGLISH',
   /** The official english title, stylised by media creator */
-  EnglishStylised = 'ENGLISH_STYLISED',
+  EnglishStylised: 'ENGLISH_STYLISED',
   /** Official title in it's native language */
-  Native = 'NATIVE',
+  Native: 'NATIVE',
   /** Official title in it's native language, stylised by media creator */
-  NativeStylised = 'NATIVE_STYLISED',
+  NativeStylised: 'NATIVE_STYLISED',
   /** The romanization of the native language title */
-  Romaji = 'ROMAJI',
+  Romaji: 'ROMAJI',
   /** The romanization of the native language title, stylised by media creator */
-  RomajiStylised = 'ROMAJI_STYLISED'
-}
+  RomajiStylised: 'ROMAJI_STYLISED'
+} as const;
 
+export type UserTitleLanguage = typeof UserTitleLanguage[keyof typeof UserTitleLanguage];
 export type UserVoiceActorStatistic = {
+  __typename?: 'UserVoiceActorStatistic';
   chaptersRead: Scalars['Int']['output'];
   characterIds: Array<Maybe<Scalars['Int']['output']>>;
   count: Scalars['Int']['output'];
@@ -4885,6 +5066,7 @@ export type UserVoiceActorStatistic = {
 
 /** User's year statistics */
 export type YearStats = {
+  __typename?: 'YearStats';
   amount: Maybe<Scalars['Int']['output']>;
   meanScore: Maybe<Scalars['Int']['output']>;
   year: Maybe<Scalars['Int']['output']>;

@@ -1,24 +1,23 @@
 schema: https://graphql.anilist.co
-documents:
-  - "src/**/*.{ts,tsx}"
-  - "!src/__generated__/**"
+documents: graphql/*.graphql
+config:
+  useTypeImports: true
+  scalars:
+    CountryCode: string
+    FuzzyDateInt: number
+    Json: unknown
 generates:
   src/__generated__/anilist-schema.ts:
     plugins:
       - typescript
     config:
-      useTypeImports: true
-      skipTypename: true
-      avoidOptionals: true
-  src/__generated__/anilist-sdk.ts:
+      enumsAsConst: true
+      avoidOptionals:
+        field: true
+  src/__generated__/anilist-selects.ts:
     plugins:
-      - ./scripts/codegen-string-documents.mjs
+      - ./scripts/codegen/selects.mjs
+  src/__generated__/anilist-operations.ts:
+    plugins:
       - typescript-operations
-      - typescript-generic-sdk
-    config:
-      documentMode: string
-      rawRequest: false
-      useTypeImports: true
-      dedupeOperationSuffix: true
-      skipTypename: true
-      avoidOptionals: true
+      - ./scripts/codegen/documents.mjs

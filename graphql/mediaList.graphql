@@ -1,0 +1,102 @@
+mutation DeleteCustomList($customList: String, $type: MediaType) {
+  DeleteCustomList(customList: $customList, type: $type) {
+    deleted
+  }
+}
+
+mutation DeleteMediaListEntry($id: Int!) {
+  DeleteMediaListEntry(id: $id) {
+    deleted
+  }
+}
+
+query GetMediaList($id: Int) {
+  MediaList(id: $id) {
+    ...MediaListFragment
+  }
+}
+
+query GetMediaListByUser($userId: Int, $mediaType: MediaType, $status: MediaListStatus) {
+  MediaListCollection(userId: $userId, type: $mediaType, status: $status) {
+    lists {
+      name
+      status
+      isCustomList
+      isSplitCompletedList
+      entries {
+        ...MediaListFragment
+      }
+    }
+  }
+}
+
+query GetMediaListByUserByUsername($userName: String, $mediaType: MediaType, $status: MediaListStatus) {
+  MediaListCollection(userName: $userName, type: $mediaType, status: $status) {
+    lists {
+      name
+      status
+      isCustomList
+      isSplitCompletedList
+      entries {
+        ...MediaListFragment
+      }
+    }
+  }
+}
+
+mutation SaveMediaListEntry($mediaId: Int, $id: Int, $status: MediaListStatus, $score: Float, $scoreRaw: Int, $progress: Int, $progressVolumes: Int, $repeat: Int, $private: Boolean, $notes: String, $startedAt: FuzzyDateInput, $completedAt: FuzzyDateInput, $advancedScores: [Float], $customLists: [String], $hiddenFromStatusLists: Boolean, $priority: Int) {
+  SaveMediaListEntry(
+    mediaId: $mediaId
+    id: $id
+    status: $status
+    score: $score
+    scoreRaw: $scoreRaw
+    progress: $progress
+    progressVolumes: $progressVolumes
+    repeat: $repeat
+    private: $private
+    notes: $notes
+    startedAt: $startedAt
+    completedAt: $completedAt
+    advancedScores: $advancedScores
+    customLists: $customLists
+    hiddenFromStatusLists: $hiddenFromStatusLists
+    priority: $priority
+  ) {
+    ...MediaListFragment
+  }
+}
+
+mutation UpdateMediaListEntries($ids: [Int], $status: MediaListStatus, $score: Float, $scoreRaw: Int, $progress: Int, $progressVolumes: Int, $repeat: Int, $private: Boolean, $notes: String, $startedAt: FuzzyDateInput, $completedAt: FuzzyDateInput, $advancedScores: [Float], $hiddenFromStatusLists: Boolean, $priority: Int) {
+  UpdateMediaListEntries(
+    ids: $ids
+    status: $status
+    score: $score
+    scoreRaw: $scoreRaw
+    progress: $progress
+    progressVolumes: $progressVolumes
+    repeat: $repeat
+    private: $private
+    notes: $notes
+    startedAt: $startedAt
+    completedAt: $completedAt
+    advancedScores: $advancedScores
+    hiddenFromStatusLists: $hiddenFromStatusLists
+    priority: $priority
+  ) {
+    ...MediaListFragment
+  }
+}
+
+# Without a signed-in user AniList answers null for mediaListEntry, as it does
+# for media that isn't on a list. Viewer makes it answer 401 instead.
+query GetMediaListEntry($mediaId: Int!) {
+  Viewer {
+    id
+  }
+  Media(id: $mediaId) {
+    mediaListEntry {
+      ...MediaListFragment
+    }
+  }
+}

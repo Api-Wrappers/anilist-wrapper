@@ -1,48 +1,25 @@
 /**
- * Authenticated user example.
+ * The signed-in user's profile and the anime they're watching. Changes nothing.
  *
- * Get a token from:
- *   https://docs.anilist.co/guide/auth/
- *
- * Run with:
- *   ANILIST_TOKEN=your_token ANILIST_USERNAME=your_username bun examples/authenticated-user.ts
+ * Get a token as described in docs/authentication.md, then run with:
+ *   ANILIST_TOKEN=your_token bun examples/authenticated-user.ts
  */
-import { Anilist, MediaListStatus } from "../src/index.ts";
+import { AniList, getListEntries, getTitle } from "../src/index.ts";
 
 const token = process.env.ANILIST_TOKEN;
-const username = process.env.ANILIST_USERNAME;
+if (!token) throw new Error("Set ANILIST_TOKEN before running this example.");
 
-if (!token || !username) {
-	console.error(
-		"Set ANILIST_TOKEN and ANILIST_USERNAME before running this example.",
-	);
-	process.exit(1);
-}
+const anilist = new AniList(token);
 
-const anilist = new Anilist(token);
+const { Viewer } = await anilist.user.getViewer();
+if (!Viewer) throw new Error("AniList returned no user for this token.");
+console.log(`${Viewer.name}: ${Viewer.siteUrl ?? "no profile URL"}`);
 
-const profile = await anilist.user.getUserInfoByUsername(username);
-console.log("Profile");
-console.log(`- Name: ${profile.User?.name ?? "unknown"}`);
-console.log(`- URL: ${profile.User?.siteUrl ?? "unknown"}`);
-
-const currentAnime = await anilist.user.getUserAnimeListByUsername(
-	username,
-	MediaListStatus.Current,
+const { MediaListCollection } = await anilist.user.getUserAnimeListByUsername(
+	Viewer.name,
+	"CURRENT",
 );
-
-console.log("\nCurrent anime groups");
-for (const [index, group] of (
-	currentAnime.MediaListCollection?.lists ?? []
-).entries()) {
-	console.log(`- Group ${index + 1}: ${group?.entries?.length ?? 0}`);
+console.log("\nWatching");
+for (const entry of getListEntries(MediaListCollection)) {
+	console.log(`- ${getTitle(entry.media)}: episode ${entry.progress ?? 0}`);
 }
-
-const stats = await anilist.user.getUserStatisticsByUsername(username);
-console.log("\nStatistics");
-console.log(`- Anime watched: ${stats.User?.statistics?.anime?.count ?? 0}`);
-console.log(`- Manga read: ${stats.User?.statistics?.manga?.count ?? 0}`);
-
-console.log("\nAuthenticated mutations");
-console.log("- Use anilist.mediaList.saveEntry(...) to save progress.");
-console.log("- Use favorite toggle methods to mutate favorites.");

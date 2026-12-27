@@ -1,9 +1,10 @@
 /**
- * Typechecks every TypeScript code block in README.md and docs/ against the
- * package source, so documented examples keep compiling as the API changes.
+ * Typechecks every TypeScript code block in README.md and docs/, and examples/,
+ * against the package source, so documented examples keep compiling as the API changes.
  *
- * Blocks that use `anilist` without creating it get an `Anilist` declaration.
- * Blocks whose first line starts with `// v3` show removed APIs and are skipped.
+ * Blocks that use `anilist` without creating it get an `AniList` declaration.
+ * Blocks whose first line starts with `// 4.x` show removed APIs and are skipped,
+ * and so is the guide to 4.0.
  */
 import {
 	mkdirSync,
@@ -17,14 +18,15 @@ import { join, relative } from "node:path";
 const ROOT = join(import.meta.dir, "..");
 const OUT_DIR = join(ROOT, ".doc-snippets");
 const CODE_BLOCK = /```(?:typescript|ts)\n([\s\S]*?)```/g;
-const SKIP_MARKER = "// v3";
-const ANILIST_DECLARATION = `import type * as __anilist from "@api-wrappers/anilist-wrapper";\ndeclare const anilist: __anilist.Anilist;\n`;
+const SKIP_MARKER = "// 4.x";
+const OLD_GUIDE = "migrating-to-v4.md";
+const ANILIST_DECLARATION = `import type * as __anilist from "@api-wrappers/anilist-wrapper";\ndeclare const anilist: __anilist.AniList;\n`;
 
 const markdownFiles = (dir: string): string[] =>
 	readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
 		const path = join(dir, entry.name);
 		if (entry.isDirectory()) return markdownFiles(path);
-		return entry.name.endsWith(".md") ? [path] : [];
+		return entry.name.endsWith(".md") && entry.name !== OLD_GUIDE ? [path] : [];
 	});
 
 rmSync(OUT_DIR, { recursive: true, force: true });
@@ -58,7 +60,7 @@ writeFileSync(
 			rootDir: "..",
 			paths: { "@api-wrappers/anilist-wrapper": ["../src/index.ts"] },
 		},
-		include: ["./*.ts"],
+		include: ["./*.ts", "../examples/*.ts"],
 	}),
 );
 

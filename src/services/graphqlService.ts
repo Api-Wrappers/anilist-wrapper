@@ -1,40 +1,35 @@
-import type { GraphQLClient } from "../__generated__/anilist-sdk";
-import type { AnilistRequestOptions } from "../client";
+import { dedupeGraphQLFragmentDefinitions } from "@api-wrappers/api-core";
+import type {
+	AniListConnection,
+	GraphQLDocument,
+	GraphQLOptions,
+} from "../client/AniListConnection";
 
-/**
- * A GraphQL document accepted by the low-level client: a raw document string
- * or any object with a `toString()` implementation, such as codegen
- * `TypedDocumentString` values.
- */
-export type GraphQLDocument = string | { toString(): string };
-
-/**
- * Low-level GraphQL access for AniList features that do not yet have a
- * dedicated convenience method.
- */
+/** Sends your own GraphQL, for what the other services don't cover. */
 export class GraphQLService {
-	private client: GraphQLClient;
-
-	constructor(client: GraphQLClient) {
-		this.client = client;
-	}
+	constructor(private readonly client: AniListConnection) {}
 
 	/**
-	 * Executes an arbitrary AniList GraphQL operation.
-	 * @param document - GraphQL query or mutation document, or a typed document.
-	 * @param variables - Optional operation variables.
-	 * @param options - Optional api-core request controls.
-	 * @returns A promise resolving to the typed GraphQL response data.
+	 * Sends a document. Types come from a typed document, or from the type
+	 * parameters. A change (mutation) is only repeated after a failure when
+	 * `idempotent` is set.
+	 *
+	 * @example
+	 * ```ts
+	 * const { Media } = await anilist.graphql.request<{
+	 *   Media: { id: number } | null;
+	 * }>("query ($id: Int) { Media(id: $id) { id } }", { id: 1 });
+	 * ```
 	 */
-	request<TData = unknown, TVariables extends object = Record<string, never>>(
-		document: GraphQLDocument,
+	request<TData = unknown, TVariables extends object = object>(
+		document: GraphQLDocument<TData, TVariables>,
 		variables?: TVariables,
-		options?: AnilistRequestOptions,
-	) {
-		return this.client.request<TData, TVariables>({
-			document,
+		options?: GraphQLOptions,
+	): Promise<TData> {
+		return this.client.request<TData, TVariables>(
+			dedupeGraphQLFragmentDefinitions(String(document)),
 			variables,
-			...options,
-		});
+			options,
+		);
 	}
 }

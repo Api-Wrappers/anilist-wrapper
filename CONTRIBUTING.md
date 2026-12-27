@@ -1,149 +1,60 @@
-# Contributing To AniList Wrapper
+# Contributing to AniList Wrapper
 
-Thanks for helping improve `@api-wrappers/anilist-wrapper`. This project keeps a
-stable public API around AniList's GraphQL API, so good contributions are small,
-typed, documented, and easy to verify.
+Thanks for helping improve `@api-wrappers/anilist-wrapper`.
 
-## Before You Start
+## Before you start
 
 - Check existing issues and pull requests to avoid duplicate work.
-- Open an issue first for new public methods, breaking changes, or larger API
-  design changes.
-- Keep existing method names and response shapes stable unless the change fixes
-  a clear bug.
-- Prefer Bun for local development because the package scripts are written for
-  Bun.
+- Open an issue first for new public methods, breaking changes, or larger API design changes.
+- Keep method names and response shapes stable unless the change fixes a clear bug.
 
 ## Setup
+
+You need [Bun](https://bun.sh), and Node.js 22 or newer for the package check.
 
 ```bash
 git clone https://github.com/your-username/anilist-wrapper.git
 cd anilist-wrapper
 bun install
-```
-
-Create a branch for your change:
-
-```bash
 git switch -c feat/short-description
 ```
 
-## Project Scripts
-
-These are the package scripts currently available in `package.json`:
-
-| Command | Purpose |
-| --- | --- |
-| `bun run build` | Build ESM, CJS, and declaration output with `tsdown`. |
-| `bun run changeset` | Create a Changesets entry for user-facing changes. |
-| `bun run test` | Run deterministic non-network Bun contract tests. |
-| `bun run test:live` | Run live AniList smoke tests. |
-| `bun run typecheck` | Run TypeScript with `tsc --noEmit`. |
-| `bun run check` | Run Biome checks. |
-| `bun run check:write` | Apply safe Biome formatting and fixes. |
-| `bun run check:unsafe` | Apply Biome fixes that may be unsafe; review the diff carefully. |
-| `bun run verify` | Run check, typecheck, build, and a Bun pack dry-run. |
-| `bun run version-packages` | Apply pending changesets to package versions and changelog files. |
-| `bun run release` | Publish changed packages with Changesets. Maintainers run this through CI. |
-| `bun run codegen` | Regenerate AniList GraphQL types and SDK files, then patch generated output. |
-| `bun run codegen:patch` | Re-run only the generated SDK patch step. |
-
-There is no `bun run lint` script. Use `bun run check`.
-
-## Development Guidelines
-
-- Keep strict TypeScript.
-- Do not add `any`; prefer `unknown` or generated types.
-- Prefer `Array<Type>` over `Type[]` in new or edited TypeScript.
-- Prefer const functions when adding helpers.
-- Keep Bun support and avoid Node-only runtime assumptions in examples or source.
-- Add tests for behavior changes when the change can be tested without relying
-  on unstable live API state.
-- Update README or docs when changing public behavior, adding service methods,
-  or changing examples.
-
-## Generated GraphQL Types
-
-Generated files live in `src/__generated__/` and are maintained from:
-
-- `codegen.yml`
-- GraphQL documents in `src/queries/`
-- Shared fragments in `src/fragments/`
-- AniList's remote GraphQL schema
-- `scripts/patch-codegen.ts`
-
-Run `bun run codegen` when you add or edit GraphQL operations, fragments, or
-schema-driven generated types. The patch step adapts codegen output to the
-package's `@api-wrappers/api-core` client and removes duplicate generated
-declarations. Do not hand-edit generated files unless you are immediately
-replacing those edits with a codegen or patch-script change.
-
-## Validation Before Opening A Pull Request
-
-Run the relevant checks locally:
+Run everything before opening a pull request:
 
 ```bash
-bun install
-bun run check
-bun run typecheck
-bun run test
-bun run build
 bun run verify
 ```
 
-`bun run test` is deterministic and does not call AniList. Run
-`bun run test:live` when you specifically want live smoke coverage; network
-availability, upstream API state, and rate limits can affect that command.
-`bun run verify` is kept to local checks and package validation so it is safe to
-run before every pull request.
+It runs the linter, typecheck, tests, documentation checks, build, and package checks, then installs the packed package in an empty project and runs it. None of it calls AniList. `bun run lint:fix` fixes formatting.
 
-Run `bun run codegen` only when your change affects GraphQL operations,
-fragments, or generated type output. Include generated file changes in the pull
-request when codegen is required.
+Three more commands use the network. CI runs them every week:
 
-## Release Changes
+| Command | Purpose |
+| --- | --- |
+| `bun run codegen` | Updates the generated files from AniList's schema. |
+| `bun run test:documents` | Checks every operation against AniList's schema. |
+| `bun run test:live` | Sends a few public reads to AniList. |
 
-For user-facing fixes, features, or documentation changes that should appear in
-release notes, run:
+## Add or change a method
 
-```bash
-bun run changeset
-```
+1. Write the operation in the matching file in `graphql/`.
+2. Run `bun run codegen`. It creates the operation, its types, and its select types in `src/__generated__/`. Don't edit those by hand.
+3. Add the method to the service in `src/services/`, with a one-line comment. Take the options object last.
+4. Add tests to `test/`, and types to `test/types.test-d.ts` when they matter.
+5. Run `bun run docs:methods` to update [docs/methods.md](docs/methods.md), and `bun run test:documents`.
 
-The release workflow opens or updates a Changesets version PR on `main`. When
-that version PR is merged, CI validates the package, publishes to npm, and
-creates GitHub release notes. Do not commit npm tokens or bump versions by hand
-unless a maintainer asks for it.
+## Code style
 
-## Pull Request Checklist
+- Keep TypeScript strict. Prefer `unknown` or generated types over `any`.
+- Don't rely on Node.js: the package also runs in Bun and browsers.
+- Update the README or docs when public behaviour changes. Their code blocks are typechecked by `bun run test:docs`.
 
-- The change preserves the existing public API unless the PR explicitly explains
-  a bug fix or migration.
-- New examples use real methods that exist in `src/services/`.
-- Documentation and examples match the current package scripts.
-- Tests or manual verification are listed in the PR description.
-- Generated type updates are explained when `bun run codegen` was needed.
+## Releases
 
-## Reporting Bugs
+For changes users notice, run `bun run changeset`. The release workflow opens a version pull request on `main`, and publishes to npm when that is merged. Don't change versions by hand.
 
-Use the bug report issue form and include:
+## Bugs and ideas
 
-- The package version.
-- Your Bun, Node.js, and TypeScript versions.
-- A minimal code sample.
-- The expected behavior and actual behavior.
-- Whether the issue is in a convenience service or `anilist.graphql.request`.
+Use the issue forms. For a bug, include the package and runtime versions, a small code sample, and what you expected. Never include a token.
 
-## Suggesting Features
-
-Use the feature request issue form and include:
-
-- The AniList GraphQL field, query, or mutation you want supported.
-- A proposed wrapper method name and example usage.
-- Whether raw GraphQL already works for your use case.
-- Any backwards compatibility concerns.
-
-## Code Of Conduct
-
-Be respectful and constructive. This project follows the
-[Code of Conduct](CODE_OF_CONDUCT.md).
+This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
