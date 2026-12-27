@@ -15,17 +15,14 @@ contribute to.
 
 ## Current Focus
 
-- Improve documentation for common anime, manga, character, staff, user, and
-  media list workflows.
 - Keep generated GraphQL types current with AniList schema and operation
   changes.
-- Add practical examples that are easy to run locally.
 - Make issue and pull request templates collect enough detail for maintainers to
   reproduce problems quickly.
 
 ## Planned Improvements
 
-- Add more examples for dashboards, importers, and recommendation apps.
+- Add recipes for problems people run into.
 
 ## Good First Contributions
 

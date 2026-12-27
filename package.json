@@ -83,7 +83,8 @@
 		"docs",
 		"!docs/issue-drafts.md",
 		"!docs/isues-draft*",
-		"examples"
+		"examples",
+		"llms.txt"
 	],
 	"scripts": {
 		"build": "tsdown",

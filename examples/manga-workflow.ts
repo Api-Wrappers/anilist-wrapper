@@ -4,7 +4,7 @@
  * Run with:
  *   bun examples/manga-workflow.ts
  */
-import { AniList, getTitle, paginate } from "../src/index.ts";
+import { AniList, getTitle, paginate } from "@api-wrappers/anilist-wrapper";
 
 const anilist = new AniList();
 

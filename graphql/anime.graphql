@@ -121,6 +121,10 @@ query GetAnimeRecommendations($id: Int) {
     recommendations {
       edges {
         node {
+          rating
+          mediaRecommendation {
+            ...MediaFragment
+          }
           media {
             ...MediaFragment
           }

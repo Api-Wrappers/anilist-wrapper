@@ -1,5 +1,5 @@
 /**
- * Typechecks every TypeScript code block in README.md and docs/, and examples/,
+ * Typechecks every TypeScript code block in README.md, llms.txt and docs/, and examples/,
  * against the package source, so documented examples keep compiling as the API changes.
  *
  * Blocks that use `anilist` without creating it get an `AniList` declaration.
@@ -35,6 +35,7 @@ mkdirSync(OUT_DIR);
 const sources = new Map<string, string>();
 for (const file of [
 	join(ROOT, "README.md"),
+	join(ROOT, "llms.txt"),
 	...markdownFiles(join(ROOT, "docs")),
 ]) {
 	const markdown = readFileSync(file, "utf8");

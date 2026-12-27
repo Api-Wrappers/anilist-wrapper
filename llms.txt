@@ -1,0 +1,49 @@
+# @api-wrappers/anilist-wrapper
+
+> Typed AniList client for TypeScript: anime, manga, characters, staff, studios, users, lists, and the forum, plus raw GraphQL. Handles rate limits and retries. Node.js 22+, Bun, and browsers.
+
+Install with `npm install @api-wrappers/anilist-wrapper`. This describes version 5. The linked files are also in the installed package, under `docs/` and `examples/`.
+
+```ts
+import { AniList, getTitle, isNotFoundError, paginate } from "@api-wrappers/anilist-wrapper";
+
+const anilist = new AniList(); // or new AniList(token) for private data and changes
+
+const { Media } = await anilist.anime.getAnimeById(16498, {
+  select: { Media: { title: { userPreferred: true }, episodes: true } },
+});
+console.log(getTitle(Media), Media?.episodes);
+
+const results = paginate((page) => anilist.anime.getAnimeBySearch("Gundam", page, 50));
+for await (const anime of results) console.log(getTitle(anime));
+```
+
+Things that are easy to get wrong:
+
+- Methods are grouped: `anilist.anime`, `manga`, `media`, `mediaList`, `character`, `staff`, `studio`, `user`, `social`, and `graphql`.
+- Results keep AniList's own shape: `{ Media }` for one title and `{ Page: { media } }` for a page. `media.getMany()` and `mediaList.getEntry()` return the items themselves.
+- Nearly every field can be `null`. Use `?.`, and `getTitle(media)` for the best title.
+- `select` includes the wrapper: `{ Media: { ... } }` or `{ Page: { media: { ... } } }`. With `paginate()`, also select `pageInfo: { hasNextPage: true }`.
+- Pages hold at most 50 items. For many ids, use `media.getMany(ids)` instead of one call each.
+- Options go last, after `page` and `perPage`.
+- Changes and `getViewer()` need a token. On a server, use `anilist.withToken(token)` for each user instead of a new client.
+- `toggleFavourite()` and `toggleLike()` flip the current state. Calling one twice undoes it.
+- `mediaList.getEntry()` returns `null` when the title is not on the user's list. Other lookups throw a `NotFoundError`.
+- Check errors with guards such as `isNotFoundError(error)`.
+- The client already waits for AniList's rate limit, so do not add delays.
+- Never put a token or client secret in a web page's code.
+
+## Docs
+
+- [Methods](https://raw.githubusercontent.com/Api-Wrappers/anilist-wrapper/main/docs/methods.md): every method, and which need a token
+- [Requests](https://raw.githubusercontent.com/Api-Wrappers/anilist-wrapper/main/docs/requests.md): settings, paging, helpers, caching, and smaller bundles
+- [Selecting fields](https://raw.githubusercontent.com/Api-Wrappers/anilist-wrapper/main/docs/selecting-fields.md): exact fields, arguments, and unions
+- [Recipes](https://raw.githubusercontent.com/Api-Wrappers/anilist-wrapper/main/docs/recipes.md): detail pages, a season, airing times, and lists
+- [Authentication](https://raw.githubusercontent.com/Api-Wrappers/anilist-wrapper/main/docs/authentication.md): tokens, many users, and login
+- [Errors and rate limits](https://raw.githubusercontent.com/Api-Wrappers/anilist-wrapper/main/docs/errors.md): every error, limits, and what is retried
+
+## Optional
+
+- [Airing example](https://raw.githubusercontent.com/Api-Wrappers/anilist-wrapper/main/examples/airing.ts): a script with selected fields
+- [Migrating to 5.0](https://raw.githubusercontent.com/Api-Wrappers/anilist-wrapper/main/docs/migrating-to-v5.md): every breaking change from 4.x
+- [AniList's API docs](https://docs.anilist.co): what each field means
