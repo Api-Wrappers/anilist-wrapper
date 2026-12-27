@@ -4,7 +4,7 @@
  * Run with:
  *   bun examples/basic-anime.ts
  */
-import { AniList, getTitle } from "../src/index.ts";
+import { AniList, getTitle } from "@api-wrappers/anilist-wrapper";
 
 const anilist = new AniList();
 

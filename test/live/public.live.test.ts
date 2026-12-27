@@ -51,6 +51,21 @@ describe("AniList", () => {
 		}
 	});
 
+	it("recommends other titles", async () => {
+		const [anime, manga] = await Promise.all([
+			anilist.anime.getRecommendations(1),
+			anilist.manga.getMangaRecommendations(30013),
+		]);
+		for (const { Media } of [anime, manga]) {
+			const edges = Media?.recommendations?.edges ?? [];
+			expect(edges.length).toBeGreaterThan(0);
+			for (const edge of edges) {
+				const { media, mediaRecommendation } = edge?.node ?? {};
+				expect(mediaRecommendation?.id).not.toBe(media?.id);
+			}
+		}
+	});
+
 	it("tells errors apart", async () => {
 		const missing = await anilist.anime
 			.getAnimeById(999_999_999)

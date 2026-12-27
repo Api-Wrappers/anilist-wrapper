@@ -4,7 +4,7 @@
  * Run with:
  *   bun examples/raw-graphql.ts
  */
-import { AniList, gql } from "../src/index.ts";
+import { AniList, gql } from "@api-wrappers/anilist-wrapper";
 
 const anilist = new AniList();
 

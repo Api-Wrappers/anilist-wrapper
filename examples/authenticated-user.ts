@@ -4,7 +4,11 @@
  * Get a token as described in docs/authentication.md, then run with:
  *   ANILIST_TOKEN=your_token bun examples/authenticated-user.ts
  */
-import { AniList, getListEntries, getTitle } from "../src/index.ts";
+import {
+	AniList,
+	getListEntries,
+	getTitle,
+} from "@api-wrappers/anilist-wrapper";
 
 const token = process.env.ANILIST_TOKEN;
 if (!token) throw new Error("Set ANILIST_TOKEN before running this example.");

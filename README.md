@@ -1,7 +1,7 @@
 <h1 align="center">@api-wrappers/anilist-wrapper</h1>
 
 <p align="center">
-  A typed TypeScript wrapper for the <a href="https://docs.anilist.co">AniList GraphQL API</a>.
+  A typed AniList client for TypeScript.
 </p>
 
 <p align="center">
@@ -12,11 +12,11 @@
   <a href="https://github.com/Api-Wrappers/anilist-wrapper/stargazers"><img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/api-wrappers/anilist-wrapper"></a>
 </p>
 
-Typed methods for anime, manga, characters, staff, studios, users, lists, and the forum, with raw GraphQL when you need something else.
+Get anime, manga, characters, staff, studios, users, lists, and the forum from [AniList](https://anilist.co), and send your own GraphQL for anything else.
 
 - Works without a token for public data.
 - `select` asks for only the fields you want, and the result's type matches.
-- Stays within AniList's rate limits by itself.
+- Stays within AniList's rate limits, and retries failed reads.
 - Small bundles: only the operations you use are included.
 
 ## Install
@@ -97,11 +97,14 @@ console.log(data.Media?.idMal);
 
 - [Methods](./docs/methods.md): every method, and which need a token
 - [Requests](./docs/requests.md): settings, paging, helpers, caching, and smaller bundles
-- [Selecting fields](./docs/selecting-fields.md)
-- [Authentication](./docs/authentication.md)
+- [Selecting fields](./docs/selecting-fields.md): exact fields, arguments, and unions
+- [Recipes](./docs/recipes.md): detail pages, a season, airing times, and lists
+- [Authentication](./docs/authentication.md): tokens, many users, and login
 - [Errors and rate limits](./docs/errors.md)
 - [Migrating to 5.0](./docs/migrating-to-v5.md), and [to 4.0](./docs/migrating-to-v4.md)
 - [Examples](./examples/README.md) you can run
+
+Using an AI coding tool? Point it at [llms.txt](./llms.txt).
 
 ## Contributing
 

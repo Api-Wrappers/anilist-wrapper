@@ -4,7 +4,7 @@
  * Run with:
  *   bun examples/characters-and-staff.ts
  */
-import { AniList } from "../src/index.ts";
+import { AniList } from "@api-wrappers/anilist-wrapper";
 
 const anilist = new AniList();
 

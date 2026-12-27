@@ -98,6 +98,10 @@ query GetMangaRecommendations($id: Int) {
     recommendations {
       edges {
         node {
+          rating
+          mediaRecommendation {
+            ...MediaFragment
+          }
           media {
             ...MediaFragment
           }
